@@ -107,6 +107,8 @@ void Map::DrawBoss(const Camera& camera) const
 		}
 	}
 }
+
+
 void Map::DrawPinkBoss(const Camera& camera) const {
 	const Vector2 screen = camera.WorldToScreen({ 0.0f,0.0f });
 	Novice::DrawSprite(
@@ -201,4 +203,60 @@ void Map::Debug(const Camera& camera) const
 	}
 }
 
+int Map::GetBossHeight()
+{
+	return kBossMapHeight * kTileSize;
+}
+int Map::GetBossWidth()
+{
+	return kBossMapWidth * kTileSize;
+}
 
+
+
+void Map::DebugBoss(const Camera& camera) const
+{
+	for (int y = 0; y < kBossMapHeight; y++)
+	{
+		for (int x = 0; x < kBossMapWidth; x++)
+		{
+			Vector2 worldPos = {
+				static_cast<float>(x * kTileSize),
+				static_cast<float>(y * kTileSize)
+			};
+
+			Vector2 screenPos = camera.WorldToScreen(worldPos);
+
+			// 画面外は描画しない
+			if (screenPos.x < -kTileSize ||
+				screenPos.x >= 1280 ||
+				screenPos.y < -kTileSize ||
+				screenPos.y >= 720)
+			{
+				continue;
+			}
+
+			// 交互に色を変える
+			unsigned int color;
+
+			if ((x + y) % 2 == 0)
+			{
+				color = 0x555555FF;
+			}
+			else
+			{
+				color = 0x888888FF;
+			}
+
+			Novice::DrawBox(
+				static_cast<int>(screenPos.x),
+				static_cast<int>(screenPos.y),
+				kTileSize,
+				kTileSize,
+				0.0f,
+				color,
+				kFillModeSolid
+			);
+		}
+	}
+}

@@ -214,7 +214,6 @@ QTECommand QTESystem::GetButtonInput(
 
 // スティック入力
 
-
 QTECommand QTESystem::GetStickInput(
 	const InputManager& input)
 {

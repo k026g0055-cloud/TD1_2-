@@ -81,6 +81,10 @@ Vector2 InputManager::GetStickDirection(
     };
 }
 
+
+
+
+
 // 移動方向
 Vector2 InputManager::GetMoveDirection() const
 {

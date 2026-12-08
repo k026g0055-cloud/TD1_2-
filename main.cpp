@@ -574,29 +574,56 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 			case BossType::Blue:
 			{
-				// プレイヤー更新
-				player.Update(input, map);
 
-				// 移動範囲の制限
+				Novice::ScreenPrintf(10, 10, "blue boss");
+
+				// 拘束されていない場合のみプレイヤーを更新
+				if (!blue_boss.IsPlayerCaptured())
+				{
+					player.Update(input, map);
+				}
+
+				// ボスマップの外に出ないようにする
 				player.ClampToArea(
-					static_cast<float>(Map::GetBossWidth()),
-					static_cast<float>(Map::GetBossHeight())
+					static_cast<float>(kBossMapWidth * kTileSize),
+					static_cast<float>(kBossMapHeight * kTileSize)
 				);
 
-				// ボス更新
-				blue_boss.Update();
+				// 青ボスの更新
+				blue_boss.Update(player.GetPosition());
+
+				// 拘束中は水の檻の中心に固定する
+				if (blue_boss.IsPlayerCaptured())
+				{
+					player.SetPosition(
+						blue_boss.GetCagePosition()
+					);
+				}
 
 				// カメラ更新
 				camera.Update(player.GetPosition());
 
 				// 描画処理
 				map.DebugBoss(camera);
-				blue_boss.Draw();
+				blue_boss.Draw(camera);
 				player.Draw(camera);
 
-				Novice::ScreenPrintf(10, 10, "BLUE");
+				// QTEは最後に描画
+				qte.Draw();
 
-				break;
+				// デバッグ表示
+				if (blue_boss.IsPlayerCaptured())
+				{
+					Novice::ScreenPrintf(
+						10, 150, "CAPTURED"
+					);
+				}
+
+				Novice::ScreenPrintf(
+					10, 200,
+					"DPAD LEFT : BEGINNER"
+				);
+			break;
 			}
 
 			case BossType::Tutorial:

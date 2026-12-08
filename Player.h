@@ -3,12 +3,27 @@
 #include "Camera.h"
 #include "InputManager.h"
 #include "Map.h"
+#include "GameTimer.h"
+
+struct Bullet
+{
+	Vector2 position;
+	Vector2 velocity;
+
+	float radius;
+	int damage;
+	int lifeTime;
+
+	bool isActive;
+};
 
 class Player
 {
 public:
 	void Initialize();
-	void Update(const InputManager& input,const Map &map);
+	void Update(const InputManager& input, const Map& map);
+	void UpdateMove(const InputManager& input, const Map& map);
+	void ClampToArea(float areaWidth, float areaHeight);
 	Vector2 GetPosition() const;
 	void SetPosition(Vector2 position);
 	void Draw(const Camera& camera) const;
@@ -39,8 +54,18 @@ public:
 	void TakeDamage(int damage);
 
 private:
+
+	enum State
+	{
+		NORMAL,
+		ATTACK_A,
+		ATTACK_B
+	};
+
+	State state_ = NORMAL;
+
 	Vector2 position_ = {};
-	Vector2 size_ = { 48.0f, 48.0f };
+	const Vector2 size_ = { 48.0f, 48.0f };
 	Vector2 direction_ = { 0.0f, 1.0f };
 
 	GameTimer attackTimer_;
@@ -65,7 +90,7 @@ private:
 
 	Bullet bullets_[kMaxBullets];
 
-	const float bulletSpeed_=12.0f;
+	const float bulletSpeed_ = 12.0f;
 
 	void UpdateInvincible();
 

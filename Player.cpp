@@ -198,7 +198,7 @@ void Player::Draw(const Camera& camera) const
 			WHITE
 		);
 	}
-	
+
 
 	if (isAttackActive)
 	{
