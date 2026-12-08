@@ -11,12 +11,11 @@ public:
 
 	void Update(Vector2 playerPosition);
 	void Draw(const Camera& camera);
-	void DamageBarrier(int damage);
+	bool TryBreakBarrierObject(Vector2 attackCenter, Vector2 attackHalfSize);
 	bool IsBarrierActive() const;
-	bool IsBarrierHit(Vector2 attackCenter, Vector2 attackHalfSize) const;
 	bool IsBeamHit(
 		Vector2 playerPosition,
-		float playerRadius
+		Vector2 playerHalfSize
 	) const;
 	bool IsMagmaHit(
 		Vector2 playerPosition,
@@ -36,6 +35,8 @@ private:
 		Beam,
 		FlameWarning,
 		FlameThrower,
+		LiftObjects,
+		ThrowObjects,
 		Strike,
 		Stunned
 	};
@@ -47,12 +48,18 @@ private:
 		int timer = 0;
 	};
 
+	static const int kBarrierObjectCount = 4;
+	static const int kBarrierObjectRadius = 24;
 	//バリアを管理する構造体
 	struct BarrierData {
-		int hp = 3;
+		int hp = 0;
 		bool isActive = false;
+		bool hasActivated = false;
 		int animationTimer = 0;
+		bool objectAlive[kBarrierObjectCount] = {};
 	};
+
+	Vector2 GetBarrierObjectPosition(int index) const;
 
 	struct BeamData {
 		Vector2 direction = { 0.0f,1.0f };
@@ -78,27 +85,31 @@ private:
 		int radius;
 	};
 
+	struct FloatingObject {
+		Vector2 position = {};
+		float angle = 0.0f;
+	};
+
 	void ChangeState(State nextState);
 	void ActivateBarrier();
 	void DrawAttack(const Camera& camera);
 	void DrawBarrier(const Camera& camera);
 	void PrepareBeam(Vector2 playerPosition);
 	void UpdateState(Vector2 playerPosition);
-	void UpdateMovement();
-	void SelectMoveTarget();
 	void SpawnMagma();
 	void UpdateMagma();
 	void DrawMagma(const Camera& camera);
 	void DrawFlame(const Camera& camera, bool isWarning) const;
+	void StartLiftObjects();
+	void DrawFloatingObjects(const Camera& camera)const;
 
+	static const int kObjectCount = 3;
 	static const int kMaxMagma = 30;
 	static constexpr float kFlameRange = 240.0f;
 	static constexpr float kFlameHalfAngle = 0.4f;
 
-	Vector2 moveTarget_ = {};
-	float moveSpeed_ = 3.0f;
+	FloatingObject floatingObjects_[kObjectCount] = {};
 	float flameAngle_ = 0.0f;
-	int moveTimer_ = 0;
 	int GetBarrierBaseRadius() const;
 
 	FlameCircle GetFlameCircle(int row, int Iane) const;

@@ -13,6 +13,7 @@ public:
     void DrawBoss(const Camera& camera) const;
     void Debug(const Camera& camera)const;
     void DebugBoss(const Camera& camera)const;
+    void DrawPinkBoss(const Camera& camera) const;
 
     // 指定したマスが壁かどうか
     bool IsWall(int x, int y) const;
@@ -38,4 +39,5 @@ private:
 
     int floorTexture_ = -1;
     int wallTexture_ = -1;
+    int pinkMapTexture_ = -1;
 };

@@ -4,8 +4,7 @@
 
 void Map::Initialize()
 {
-	/*floorTexture_ = Novice::LoadTexture("./Resources/Images/floor.png");
-	wallTexture_ = Novice::LoadTexture("./Resources/Images/wall.png");*/
+	pinkMapTexture_ = Novice::LoadTexture("./Resources/Images/PinkMap.png");
 
 	for (int y = 0; y < kMapHeight; y++)
 	{
@@ -66,7 +65,59 @@ void Map::Draw(const Camera& camera) const
 		}
 	}
 }
+void Map::DrawBoss(const Camera& camera) const
+{
+	for (int y = 0; y < kBossMapHeight; y++)
+	{
+		for (int x = 0; x < kBossMapWidth; x++)
+		{
+			Vector2 worldPos = {
+				static_cast<float>(x * kTileSize),
+				static_cast<float>(y * kTileSize)
+			};
 
+			Vector2 screenPos =
+				camera.WorldToScreen(worldPos);
+
+			// 画面外のマップチップは描画しない
+			if (screenPos.x < -kTileSize ||
+				screenPos.x >= 1280 ||
+				screenPos.y < -kTileSize ||
+				screenPos.y >= 720)
+			{
+				continue;
+			}
+
+			int texture = floorTexture_;
+
+			if (tiles_[y][x] == TILE_WALL)
+			{
+				texture = wallTexture_;
+			}
+
+			Novice::DrawSprite(
+				static_cast<int>(screenPos.x),
+				static_cast<int>(screenPos.y),
+				texture,
+				1.0f,
+				1.0f,
+				0.0f,
+				WHITE
+			);
+		}
+	}
+}
+void Map::DrawPinkBoss(const Camera& camera) const {
+	const Vector2 screen = camera.WorldToScreen({ 0.0f,0.0f });
+	Novice::DrawSprite(
+		static_cast<int>(screen.x),
+		static_cast<int>(screen.y),
+		pinkMapTexture_,
+		static_cast<float>(GetBossWidth()) / 1280.0f,
+		static_cast<float>(GetBossHeight()) / 720.0f,
+		0.0f, WHITE
+	);
+}
 bool Map::IsWall(int x, int y) const
 {
 	// マップ外は壁として扱う

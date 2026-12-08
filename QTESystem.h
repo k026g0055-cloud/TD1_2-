@@ -72,6 +72,8 @@ public:
     // ダメージ取得
     int GetDamage() const;
 
+    float GetCommandAngle(QTECommand command) const;
+
 private:
     static const int kMaxSets = 3;
     static const int kMaxCommands = 9;
@@ -118,6 +120,10 @@ private:
     const float buttonCenterY_ = 570.0f;
     const float buttonDistance_ = 60.0f;
     const int buttonRadius_ = 25;
+
+    //画像
+    int arrowTexture_;
+    float arrowScale_;
 
     // 前フレームの方向
     QTECommand previousDirection_;

@@ -4,6 +4,8 @@
 #include <Xinput.h>
 #include <stdlib.h>
 #include <stdio.h>
+#define _USE_MATH_DEFINES
+#include <math.h>
 
 // 初期化
 void QTESystem::Initialize()
@@ -34,6 +36,10 @@ void QTESystem::Initialize()
 			commands_[i][j] = CMD_NONE;
 		}
 	}
+
+	arrowTexture_ = Novice::LoadTexture("./Resources/Images/CommandArrow.png");
+
+	arrowScale_ = 2.0f;
 }
 
 // QTE開始
@@ -431,88 +437,31 @@ void QTESystem::DrawCommandArrow(
 	unsigned int color
 ) const
 {
-	int dx = 0;
-	int dy = 0;
+	// 回転角度を取得
+	float angle = GetCommandAngle(command);
 
-	switch (command)
-	{
-	case CMD_UP:
-		dy = -1;
-		break;
+	// 画像の表示サイズを計算
+	float arrowSize = 32.0f * arrowScale_;
+	float halfSize = arrowSize / 2.0f;
+	float offsetX = halfSize * cosf(angle)
+		- halfSize * sinf(angle);
 
-	case CMD_DOWN:
-		dy = 1;
-		break;
+	float offsetY = halfSize * sinf(angle)
+		+ halfSize * cosf(angle);
 
-	case CMD_LEFT:
-		dx = -1;
-		break;
-
-	case CMD_RIGHT:
-		dx = 1;
-		break;
-
-	case CMD_UP_LEFT:
-		dx = -1;
-		dy = -1;
-		break;
-
-	case CMD_UP_RIGHT:
-		dx = 1;
-		dy = -1;
-		break;
-
-	case CMD_DOWN_LEFT:
-		dx = -1;
-		dy = 1;
-		break;
-
-	case CMD_DOWN_RIGHT:
-		dx = 1;
-		dy = 1;
-		break;
-
-	default:
-		return;
-	}
-
-	// 矢印の長さ
-	int length = 22;
-
-	// 矢印の先端
-	int endX = centerX + dx * length;
-	int endY = centerY + dy * length;
-
-	// 矢印の軸
-	Novice::DrawLine(
-		centerX, centerY,
-		endX, endY,
-		color
-	);
-
-	// 矢印の羽根
-	int wing = 9;
-
-	int backX = endX - dx * wing;
-	int backY = endY - dy * wing;
-
-	int sideX = -dy * wing;
-	int sideY = dx * wing;
-
-	Novice::DrawLine(
-		endX, endY,
-		backX + sideX,
-		backY + sideY,
-		color
-	);
-
-	Novice::DrawLine(
-		endX, endY,
-		backX - sideX,
-		backY - sideY,
-		color
+	// 描画座標を計算
+	float drawX = centerX - offsetX;
+	float drawY = centerY - offsetY;
+	// DrawSpriteで描画
+	Novice::DrawSprite(
+		static_cast<int>(drawX),
+		static_cast<int>(drawY),
+		arrowTexture_,
+		arrowScale_, arrowScale_,
+		angle, color
 	);
 }
+
 
 void QTESystem::Debug()
 {
@@ -635,9 +584,9 @@ void QTESystem::Draw() const
 	);
 
 	int commandCount = commandCounts_[currentSet_];
-	int boxWidth = 60;
-	int boxHeight = 60;
-	int gap = 10;
+	int boxWidth = 80;
+	int boxHeight = 80;
+	int gap = 16;
 	int centerX = 640;
 
 	int totalWidth = boxWidth * commandCount
@@ -650,7 +599,7 @@ void QTESystem::Draw() const
 		i < commandCounts_[currentSet_];
 		i++)
 	{
-		int x = startX + i * (boxWidth+gap);
+		int x = startX + i * (boxWidth + gap);
 		int y = 280;
 
 		unsigned int color = 0x555555FF;
@@ -728,6 +677,8 @@ void QTESystem::Draw() const
 
 
 
+
+
 // リセット
 void QTESystem::Reset()
 {
@@ -762,4 +713,29 @@ QTEMode QTESystem::GetMode() const
 int QTESystem::GetDamage() const
 {
 	return damage_;
+}
+
+float QTESystem::GetCommandAngle(QTECommand command)const
+{
+	switch (command)
+	{
+	case CMD_UP:
+		return 0.0f;
+	case CMD_DOWN:
+		return static_cast<float>(M_PI);
+	case CMD_LEFT:
+		return static_cast<float>(M_PI) * 3.0f / 2.0f;
+	case CMD_RIGHT:
+		return static_cast<float>(M_PI) / 2.0f;
+	case CMD_UP_LEFT:
+		return static_cast<float>(M_PI) * 7.0f / 4.0f;
+	case CMD_UP_RIGHT:
+		return static_cast<float>(M_PI) / 4.0f;
+	case CMD_DOWN_LEFT:
+		return static_cast<float>(M_PI) * 5.0f / 4.0f;
+	case CMD_DOWN_RIGHT:
+		return static_cast<float>(M_PI) * 3.0f / 4.0f;
+	default:
+		return 0.0f;
+	}
 }

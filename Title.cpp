@@ -117,3 +117,7 @@ bool Title::isExit()const
 {
 	return isExit_;
 }
+QTEMode Title::GetMode() const
+{
+	return selectedMode_;
+}
