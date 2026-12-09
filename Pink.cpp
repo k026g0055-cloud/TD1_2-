@@ -271,6 +271,7 @@ void Pink::DrawAttack(const Camera& camera) {
 
 	switch (state_.current) {
 	case State::Hover:
+		break;
 	case State::Magma:
 		break;
 	case State::BeamWarning:
@@ -364,6 +365,8 @@ void Pink::DrawAttack(const Camera& camera) {
 		DrawFlame(camera, false);
 		break;
 	case State::LiftObjects:
+		DrawFloatingObjects(camera);
+		break;
 	case State::ThrowObjects:
 		DrawFloatingObjects(camera);
 		break;

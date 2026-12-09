@@ -94,6 +94,15 @@ namespace GameSprites {
 	inline Sprite attackBIcon{
 		"./Resources/Images/attackBIcon.png", 128, 128
 	};
+	// キーボード用攻撃アイコン
+	inline Sprite attackKIcon{
+		"./Resources/Images/attackKIcon.png", 128, 128
+	};
+
+	inline Sprite attackLIcon{
+		"./Resources/Images/attackLIcon.png", 128, 128
+	};
+
 
 	// プレイヤーのHPアイコン
 	inline Sprite heartFull{

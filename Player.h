@@ -66,7 +66,8 @@ public:
 
 	void Draw(const Camera& camera) const;
 	void DrawHp() const;
-	void DrawUI() const;
+	void DrawUI(const InputManager& input) const;
+
 private:
 
 	enum State
