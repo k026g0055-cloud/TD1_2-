@@ -71,14 +71,15 @@ private:
 	};
 
 	static const int kBarrierObjectCount = 4;
+	static constexpr int kBarrierObjectMaxHp = 2;
 	static const int kBarrierObjectRadius = 36;
 	//バリアを管理する構造体
 	struct BarrierData {
-		int hp = 0;
+		int remainingObjects = 0;
 		bool isActive = false;
 		bool hasActivated = false;
 		int animationTimer = 0;
-		bool objectAlive[kBarrierObjectCount] = {};
+		int objectHp[kBarrierObjectCount] = {};
 	};
 
 	Vector2 GetBarrierObjectPosition(int index) const;
