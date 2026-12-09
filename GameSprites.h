@@ -46,6 +46,9 @@ namespace GameSprites {
 	inline Sprite blueEntranceCleared{ "./Resources/Images/BlueClaerAfter.png", 128, 128 };
 	inline Sprite greenEntrance{ "./Resources/Images/Greenentrance.png", 128, 128 };
 	inline Sprite greenEntranceCleared{ "./Resources/Images/GreenClearAfter.png", 128, 128 };
+	inline Sprite pauseMenu{ "./Resources/Images/menu.png", 1280, 720 };
+	inline Sprite gameClearRetry{ "./Resources/Images/GameClear_Retry.png", 1280, 720 };
+	inline Sprite gameClearTitle{ "./Resources/Images/GameClear_Title.png", 1280, 720 };
 	inline Sprite gameOverRetry{ "./Resources/Images/GameOver_RETRY.png", 1280, 720 };
 	inline Sprite gameOverTitle{ "./Resources/Images/GameOver_Title.png", 1280, 720 };
 	inline Sprite fire{ "./Resources/Images/fire.png", 64, 64, 3 };
@@ -58,7 +61,14 @@ namespace GameSprites {
 	inline Sprite windBullet{ "./Resources/Images/WindBullet.png", 32, 32 };
 	inline Sprite windBlade{ "./Resources/Images/WindBlade.png", 32, 32 };
 	inline Sprite tornado{ "./Resources/Images/tornado.png", 64, 64, 2 };
+	inline Sprite foam{ "./Resources/Images/foam.png", 128, 128, 3 };
+	inline Sprite foamExplosion{ "./Resources/Images/foamexplosion.png", 128, 128, 5 };
+	inline Sprite bambooSpike{ "./Resources/Images/bamboo.png", 64, 64, 6 };
+	inline Sprite bindingRoots{ "./Resources/Images/root.png", 64, 64, 6 };
+	inline Sprite bambooSpikeFinish{ "./Resources/Images/banbooFinish.png", 64, 64 };
+	inline Sprite bindingRootsFinish{ "./Resources/Images/rootFinish.png", 64, 64 };
 	inline Sprite enemyBullet{ "./Resources/Images/enemyBullett.png", 32, 32 };
+	inline Sprite playerIdle{ "./Resources/Images/player.png", 48, 48 };
 	inline Sprite playerBullet{ "./Resources/Images/hadoukent.png", 32, 32 };
 	inline Sprite practiceDummy{ "./Resources/Images/kakasi.png", 64, 64 };
 	inline Sprite tutorialCompletion{ "./Resources/Images/tutorialCompletion.png", 320, 180 };
@@ -124,19 +134,32 @@ namespace GameSprites {
 		{ "./Resources/Images/bossBlue4.png", 192,192 }
 	};
 
+	inline Sprite waterTornado[] = {
+		{ "./Resources/Images/WatorTtornado1.png", 32, 160 },
+		{ "./Resources/Images/WatorTtornado2.png", 32, 160 },
+		{ "./Resources/Images/WatorTtornado3.png", 32, 160 },
+		{ "./Resources/Images/WatorTtornado4.png", 32, 160 }
+	};
+
 	inline void Load() {
 		Sprite* sprites[] = {
 			&rock, &fire, &flyMagma, &landingMagma, &barrierObject,
 			&mandragora, &mandragoraRight, &mandragoraBehind,
-			&windBullet, &windBlade, &tornado, &enemyBullet, &playerBullet,
+			&windBullet, &windBlade, &tornado, &foam, &foamExplosion, &bambooSpike, &bindingRoots,
+			&bambooSpikeFinish, &bindingRootsFinish, &enemyBullet, &playerIdle, &playerBullet,
 			&practiceDummy, &tutorialCompletion, &qtePanel, &commandArrow, &buttonA, &buttonB, &buttonX, &buttonY,
 			&keyI, &keyJ, &keyK, &keyL,
 			&playMap, &pinkEntrance, &pinkEntranceCleared, &blueEntrance, &blueEntranceCleared,
-			&greenEntrance, &greenEntranceCleared, &gameOverRetry, &gameOverTitle
+			&greenEntrance, &greenEntranceCleared, &gameOverRetry, &gameOverTitle,
+			&gameClearRetry, &gameClearTitle, &pauseMenu
 		};
 
 		for (Sprite* sprite : sprites) {
 			sprite->texture = Novice::LoadTexture(sprite->path);
+		}
+
+		for (Sprite& frame : waterTornado) {
+			frame.texture = Novice::LoadTexture(frame.path);
 		}
 
 		/// プレイヤーの画像読み込み

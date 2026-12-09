@@ -50,6 +50,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	GameSprites::Load();
 
 	bool isFullScreen = false;
+	const auto setFullScreen = [&](bool enabled) {
+		isFullScreen = enabled;
+		Novice::SetWindowMode(enabled ? kFullscreen : kWindowed);
+	};
 
 	srand(static_cast<unsigned int>(time(nullptr)));
 
@@ -91,6 +95,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 	int currentSceen = TITLE;
 	int previousScene = TITLE;
+	enum PauseMenuItem { ReturnToTitle, Resume, FullScreen, PauseMenuItemCount };
+	int pauseSelection = Resume;
 
 	// サウンド管理
 	SoundManager sound;
@@ -112,6 +118,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	bool isGreenDefeated = false;
 	bool isBlueDefeated = false;
 	bool retrySelected = true;
+	bool clearRetrySelected = false;
 
 
 	const auto startBossBattle = [&](BossType bossType)
@@ -145,6 +152,16 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			currentSceen = BOSS;
 		};
 
+	const auto startNewGame = [&]() {
+		isPinkDefeated = false;
+		isBlueDefeated = false;
+		isGreenDefeated = false;
+		player.Initialize();
+		qte.Reset();
+		camera.Initialize(static_cast<float>(Map::GetWidth()), static_cast<float>(Map::GetHeight()));
+		currentSceen = PLAY;
+	};
+
 	const auto returnToPlay = [&]() {
 		qte.Reset();
 		const float mapWidth = static_cast<float>(Map::GetWidth());
@@ -172,24 +189,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		//毎フレーム入力を受け取る
 		input.Update();
-		if (currentSceen != GAME_OVER) {
-			input.DrawDebug();
-		}
 
 		//フルスクリーン
 		if (input.IsKeyTrigger(DIK_F11) ||
 			input.IsButtonTrigger(XINPUT_GAMEPAD_START))
 		{
-			isFullScreen = !isFullScreen;
-
-			if (isFullScreen)
-			{
-				Novice::SetWindowMode(kFullscreen);
-			}
-			else
-			{
-				Novice::SetWindowMode(kWindowed);
-			}
+			setFullScreen(!isFullScreen);
 		}
 
 
@@ -202,6 +207,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				sound.PlaySE(SE_MENU_OPEN);
 
 				previousScene = currentSceen;
+				pauseSelection = Resume;
 				currentSceen = MENU;
 			}
 			else if (currentSceen == MENU)
@@ -212,6 +218,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			}
 		}
 
+
+		if (currentSceen != GAME_OVER && currentSceen != GAME_CLEAR && currentSceen != MENU) {
+			input.DrawDebug();
+		}
 
 		switch (currentSceen)
 		{
@@ -229,19 +239,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			else if (title.isStart())
 			{
 				selectedMode = title.GetMode();
-				isPinkDefeated = false;
-				isBlueDefeated = false;
-				isGreenDefeated = false;
-				player.Initialize();
-				qte.Reset();
-				camera.Initialize(
-					static_cast<float>(map.GetWidth()),
-					static_cast<float>(map.GetHeight())
-				);
-
-				currentSceen = PLAY;
-			}
-			else if (title.isExit())
+				startNewGame();
+			} else if (title.isExit())
 			{
 				isRunning = false;
 			}
@@ -624,18 +623,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			case BossType::Green:
 			{
 				// プレイヤー更新
-				if (qte.IsPlaying())
-				{
-					qte.Update(input, sound);
-					if (qte.IsSuccess() || qte.IsFailed())
-					{
-						if (qte.GetDamage() > 0)
-						{
-							green.TakeDamage(qte.GetDamage());
-
-							sound.PlaySE(SE_CRITICAL_HIT);
-						}
-
+				if (qte.IsPlaying()) {
+					qte.Update(input);
+					if (qte.IsSuccess() || qte.IsFailed()) {
+						green.TakeDamage(qte.GetDamage());
 						qte.Reset();
 					}
 
@@ -656,32 +647,23 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 						playerSize.y / 2.0f
 					};
 
-					// ボス更新
-					green.Update(player.GetPosition());
+					// ダッシュの接触は、ボス本体から押し戻す前に判定する。
+					green.Update(playerPosition);
+					const bool greenHit = green.IsAttackHit(playerPosition, playerHalfSize);
 
-					// ダッシュ中以外は押し出す
-					if (!green.IsDashing())
-					{
-						player.ResolveCircleCollision(
-							green.GetPosition(),
-							green.GetRadius()
-						);
-					}
-
-					// 押し戻し後の移動範囲制限
+					player.ResolveCircleCollision(
+						green.GetPosition(),
+						green.GetRadius()
+					);
 					player.ClampToArea(
 						static_cast<float>(Map::GetBossWidth()),
 						static_cast<float>(Map::GetBossHeight())
 					);
 
-					// 攻撃位置の再計算
-					if (player.IsAttackActive())
-					{
-						player.UpdateAttackPosition();
+					const bool bulletHit = green.CheckBulletHit(player.GetPosition(), playerSize);
+					if (greenHit || bulletHit) {
+						player.TakeDamage(1);
 					}
-
-					// 攻撃前のブレイク状態を保存
-					const bool wasStunned = green.IsStunned();
 
 					//==============================
 					// プレイヤーのA攻撃
@@ -689,6 +671,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					if (player.IsAttackActive() &&
 						!player.HasAttackHit())
 					{
+						player.UpdateAttackPosition();
 						const Vector2 size = player.GetAttackSize();
 
 						const Vector2 halfSize = {
@@ -696,92 +679,29 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 							size.y / 2.0f
 						};
 
-						// 植物への攻撃
-						if (green.TryBreakPlant(
-							player.GetAttackPosition(),
-							halfSize, sound))
-						{
-							player.SetAttackHit();
-						}
-						// ボス本体への攻撃
-						else if (!green.IsPlantActive() &&
-								green.TryHitBody(
-									player.GetAttackPosition(),
-									halfSize,
-									player.GetAttackDamage()))
+						const Vector2 attackPosition = player.GetAttackPosition();
+						if (green.TryBreakPlant(attackPosition, halfSize) ||
+							green.TryHitBody(attackPosition, halfSize, player.GetAttackDamage()))
 						{
 							sound.PlaySE(SE_BOSS_DAMAGE);
 
 							player.SetAttackHit();
 						}
 					}
-					// プレイヤーのB攻撃
-					for (int i = 0; i < player.GetMaxBullets(); i++)
-					{
-						if (!player.IsBulletActive(i))
-						{
+
+					// B攻撃も召喚植物のHPを1減らし、命中した弾は消す。
+					for (int i = 0; green.IsPlantActive() && i < player.GetMaxBullets(); ++i) {
+						if (!player.IsBulletActive(i)) {
 							continue;
 						}
 
-						const Vector2 bulletPosition =
-							player.GetBulletPosition(i);
-
-						const float radius =
-							player.GetBulletRadius(i);
-
-						// 植物への攻撃
-						if (green.TryBreakPlant(
-							bulletPosition,
-							{ radius, radius }, sound))
-						{
-							player.DeactivateBullet(i);
-						}
-						// ボス本体への攻撃
-						else if (green.IsBulletHit(
-							bulletPosition, radius))
-						{
-							if (!green.IsPlantActive())
-							{
-								green.TakeDamage(
-									player.GetBulletDamage(i)
-								);
-
-								sound.PlaySE(SE_BOSS_DAMAGE);
-							}
-
+						const float radius = player.GetBulletRadius(i);
+						if (green.TryBreakPlant(player.GetBulletPosition(i), { radius, radius })) {
 							player.DeactivateBullet(i);
 						}
 					}
 
-
-
-					const bool greenHit =
-						green.IsAttackHit(playerPosition, playerHalfSize);
-
-					if (greenHit) {
-						player.TakeDamage(1, sound);
-					}
-					// 共通弾の被弾判定
-					if (green.CheckBulletHit(player.GetPosition(), playerSize))
-					{
-						player.TakeDamage(1, sound);
-					}
-
-					// ダッシュギミックの成功判定
-					const bool isDashSuccess =
-						green.FinishDashGimmick(greenHit);
-
-					// 植物ギミックの成功判定
-					const bool isPlantSuccess =
-						!wasStunned && green.IsStunned();
-
-					// QTE開始
-					if (!green.IsDefeated() &&
-						player.GetHp() > 0 &&
-						(isDashSuccess || isPlantSuccess))
-					{
-						sound.PlaySE(SE_BREAK);
-
+					if (player.GetHp() > 0 && !green.IsDefeated() && green.FinishDashGimmick(greenHit)) {
 						qte.Start(selectedMode);
 					}
 				}
@@ -795,7 +715,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				map.DebugBoss(camera);
 				green.Draw(camera);
 				player.Draw(camera);
-				green.DrawHpGauge(); // 追加
+				green.DrawHpGauge();
 				qte.Draw();
 
 				if (player.GetHp() <= 0)
@@ -806,6 +726,17 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				}
 				else if (green.IsDefeated())
 				{
+					Novice::ScreenPrintf(
+						10, 180, "BREAK!!"
+					);
+				}
+
+				Novice::ScreenPrintf(10, 10, "GREEN");
+
+				if (player.GetHp() <= 0) {
+					retrySelected = true;
+					currentSceen = GAME_OVER;
+				} else if (green.IsDefeated()) {
 					isGreenDefeated = true;
 					startBossDefeated();
 				}
@@ -1115,29 +1046,14 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				break;
 			}
 
-			// プレイヤーの描画
-			player.Draw(camera);
-
-			// 撃破メッセージ
-			Novice::ScreenPrintf(
-				550, 300,
-				"BOSS DEFEATED!!"
-			);
-
-			// 撃破演出の終了
-			if (!sound.IsBGMPlaying())
+			// 全ボス撃破判定
+			if (currentSceen == PLAY &&
+				isPinkDefeated &&
+				isGreenDefeated &&
+				isBlueDefeated)
 			{
-				// 全ボス撃破判定
-				if (isPinkDefeated &&
-					isGreenDefeated &&
-					isBlueDefeated)
-				{
-					currentSceen = GAME_CLEAR;
-				}
-				else
-				{
-					returnToPlay();
-				}
+				clearRetrySelected = false;
+				currentSceen = GAME_CLEAR;
 			}
 
 			break;
@@ -1148,32 +1064,83 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		case MENU:
 		{
-			Novice::ScreenPrintf(540, 300, "MENU");
-			Novice::ScreenPrintf(500, 350, "> Return to Title");
-			Novice::ScreenPrintf(480, 390, "SPACE or A : Select");
-			Novice::ScreenPrintf(480, 420, "ESC or BACK : Resume");
-
-			if (input.IsKeyTrigger(DIK_SPACE) ||
-				input.IsButtonTrigger(XINPUT_GAMEPAD_A))
-			{
-				sound.PlaySE(SE_DECISION);
-
-				title.Initialize();
-				currentSceen = TITLE;
+			if (input.IsKeyTrigger(DIK_UP) || input.IsKeyTrigger(DIK_W) ||
+				input.IsButtonTrigger(XINPUT_GAMEPAD_DPAD_UP)) {
+				pauseSelection = (pauseSelection + PauseMenuItemCount - 1) % PauseMenuItemCount;
+			} else if (input.IsKeyTrigger(DIK_DOWN) || input.IsKeyTrigger(DIK_S) ||
+				input.IsButtonTrigger(XINPUT_GAMEPAD_DPAD_DOWN)) {
+				pauseSelection = (pauseSelection + 1) % PauseMenuItemCount;
 			}
+
+			if (input.IsKeyTrigger(DIK_SPACE) || input.IsButtonTrigger(XINPUT_GAMEPAD_A)) {
+				switch (pauseSelection) {
+				case ReturnToTitle:
+					title.Initialize();
+					currentSceen = TITLE;
+					break;
+				case Resume:
+					currentSceen = previousScene;
+					break;
+				case FullScreen:
+					setFullScreen(!isFullScreen);
+					break;
+				}
+			}
+
+			Novice::DrawSprite(0, 0, GameSprites::pauseMenu.texture, 1.0f, 1.0f, 0.0f, WHITE);
+			constexpr int kCursorX[] = { 215, 416, 47 };
+			constexpr int kCursorY[] = { 260, 400, 587 };
+			const int x = kCursorX[pauseSelection];
+			const int y = kCursorY[pauseSelection];
+			Novice::DrawTriangle(x, y - 10, x + 16, y, x, y + 10, WHITE, kFillModeSolid);
+			Novice::DrawBox(850, isFullScreen ? 496 : 622, 16, 16, 0.0f, WHITE, kFillModeSolid);
+			Novice::ScreenPrintf(425, 680, "SPACE / A: Select    ESC / BACK: Resume");
 
 			break;
 		}
 
 		case GAME_CLEAR:
 		{
-			if (input.IsKeyTrigger(DIK_SPACE) ||
-				input.IsButtonTrigger(XINPUT_GAMEPAD_A))
-			{
-				sound.PlaySE(SE_DECISION);
+			if (input.IsKeyTrigger(DIK_UP) || input.IsKeyTrigger(DIK_W) ||
+				input.IsButtonTrigger(XINPUT_GAMEPAD_DPAD_UP)) {
+				clearRetrySelected = true;
+			} else if (input.IsKeyTrigger(DIK_DOWN) || input.IsKeyTrigger(DIK_S) ||
+				input.IsButtonTrigger(XINPUT_GAMEPAD_DPAD_DOWN)) {
+				clearRetrySelected = false;
+			}
 
-				title.Initialize();
-				currentSceen = TITLE;
+			const GameSprites::Sprite& background = clearRetrySelected
+				? GameSprites::gameClearRetry : GameSprites::gameClearTitle;
+			Novice::DrawSprite(0, 0, background.texture, 1.0f, 1.0f, 0.0f, WHITE);
+
+			if (clearRetrySelected) {
+				// 現在の画像は両方ともTITLE選択状態。ボタンの枠を入れ替えて文字を戻す。
+				constexpr int kButtonX = 410;
+				constexpr int kRetryY = 450;
+				constexpr int kTitleY = 554;
+				const auto drawStrip = [&](int x, int destY, int srcY, int width, int height) {
+					Novice::DrawQuad(
+						x, destY, x + width, destY,
+						x, destY + height, x + width, destY + height,
+						x, srcY, width, height, background.texture, WHITE
+					);
+				};
+				drawStrip(kButtonX, kRetryY, kTitleY, 432, 92);
+				drawStrip(kButtonX, kTitleY, kRetryY, 432, 92);
+
+				constexpr int kLabelX = 520;
+				constexpr int kLabelOffset = 24;
+				drawStrip(kLabelX, kRetryY + kLabelOffset, kRetryY + kLabelOffset, 250, 46);
+				drawStrip(kLabelX, kTitleY + kLabelOffset, kTitleY + kLabelOffset, 250, 46);
+			}
+
+			if (input.IsKeyTrigger(DIK_SPACE) || input.IsButtonTrigger(XINPUT_GAMEPAD_A)) {
+				if (clearRetrySelected) {
+					startNewGame();
+				} else {
+					title.Initialize();
+					currentSceen = TITLE;
+				}
 			}
 			break;
 		}

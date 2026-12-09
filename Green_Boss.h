@@ -72,7 +72,7 @@ private:
 	static const int kMaxWindBladeMarks = 48;
 	WindBladeMark windBladeMarks_[kMaxWindBladeMarks] = {};
 	int nextWindBladeMark_ = 0;
-	static const int kPlantCount = 3;
+	static constexpr int kPlantCount = 9;
 
 	bool hasHealedAtHalf_ = false;
 	bool hasHealedAtQuarter_ = false;
