@@ -119,7 +119,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	bool isBlueDefeated = false;
 	bool retrySelected = true;
 	bool clearRetrySelected = false;
-	constexpr int kBossDefeatedFrames = 120;
+	constexpr int kBossDefeatedFrames = 300;
 	GameTimer bossDefeatedTimer;
 
 

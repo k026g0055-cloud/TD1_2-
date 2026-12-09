@@ -178,4 +178,15 @@ private:
     static constexpr int kBubbleWarningTime = 60 * 3;
     static constexpr int kBubbleExplosionTime = 30;
 
+    // 水の弾のアニメーション
+    int cageBulletAnimationTimer_ = 0;
+    int cageBulletAnimationFrame_ = 0;
+    static constexpr int kCageBulletAnimationInterval = 6;
+
+    // 小タコのアニメーション
+    int cageEnemyAnimationTimer_ = 0;
+    int cageEnemyAnimationFrame_ = 0;
+    static constexpr int kCageEnemyAnimationInterval = 8;
+
+
 };
