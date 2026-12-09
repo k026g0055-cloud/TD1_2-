@@ -123,7 +123,7 @@ void Pink::UpdateState(Vector2 playerPosition) {
 	switch (state_.current) {
 	case State::Hover:
 		if (state_.timer >= 90) {
-			if (!barrier_.hasActivated && std::rand() % 10 == 0) {
+			if (!barrier_.hasActivated && std::rand() % 100 < 30) {
 				ActivateBarrier();
 				state_.timer = 0;
 				break;
@@ -133,14 +133,40 @@ void Pink::UpdateState(Vector2 playerPosition) {
 			const float dy = playerPosition.y - bossPosition.y;
 			const bool isNear = dx * dx + dy * dy <= kFlameRange * kFlameRange;
 
-			const int nearAttacks[] = { 3,2 };
-			const int farAttacks[] = { 1,4 };
 			const int roll = std::rand() % 100;
 
-			// マグマ以外では、距離に合った攻撃を80%で選ぶ
-			const bool chooseNearAttack = std::rand() % 100 < 80 ? isNear : !isNear;
-			const int* attacks = chooseNearAttack ? nearAttacks : farAttacks;
-			const int attackNumber = roll < 20 ? 0 : attacks[std::rand() % 2];
+			int attackNumber = 0;
+
+			if (isNear)
+			{
+				if (roll < 60)
+				{
+					attackNumber = 3; // 打撃
+				}
+				else if (roll < 90)
+				{
+					attackNumber = 2; // 火炎放射
+				}
+				else
+				{
+					attackNumber = 0; // マグマ
+				}
+			}
+			else
+			{
+				if (roll < 40)
+				{
+					attackNumber = 1; // ビーム
+				}
+				else if (roll < 80)
+				{
+					attackNumber = 4; // 投擲
+				}
+				else
+				{
+					attackNumber = 0; // マグマ
+				}
+			}
 
 			switch (attackNumber)
 			{

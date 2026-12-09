@@ -282,7 +282,7 @@ namespace GameSprites {
 				Novice::LoadTexture(greenBoss[i].path);
 		}
 
-		// 水の檻の弾の画像読み込み
+		// 水の檻の弾の画像読み込み	
 		for (Sprite& frame : cageBullet)
 		{
 			frame.texture = Novice::LoadTexture(frame.path);

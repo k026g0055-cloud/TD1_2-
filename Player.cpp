@@ -74,7 +74,7 @@ void Player::Update(
 			state_ = ATTACK_A;
 			attackTimer_.Start(15);
 
-			attackDamage_ = 30;
+			attackDamage_ = 15;
 			attackSize = { 120.0f,120.0f };
 			isAttackActive = false;
 			hasAttackHit_ = false;

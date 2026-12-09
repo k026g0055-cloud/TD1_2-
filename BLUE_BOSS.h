@@ -122,10 +122,10 @@ private:
         bool isActive;
     };
     // 通常戦闘時間
-    static constexpr int kWaitTime = 60 * 5;
+    static constexpr int kWaitTime = 60 * 3;
 
     // 攻撃準備時間
-    static constexpr int kChargeTime = 60 * 2;
+    static constexpr int kChargeTime = 60 * 1;
 
     // バブル攻撃時間
     static constexpr int kAttackTime = 60 * 20;
@@ -134,7 +134,7 @@ private:
     static constexpr int kWaterTornadoAttackTime = 60 * 12;
 
     // 攻撃後の休憩時間
-    static constexpr int kCoolDownTime = 60 * 3;
+    static constexpr int kCoolDownTime = 60 * 1;
 
     int randomIndex;
 
@@ -171,9 +171,9 @@ private:
 
     int previousAttackNumber_ = -1;
 
-    static constexpr float kBubbleMinRadius = 50.0f;
-    static constexpr float kBubbleMaxRadius = 150.0f;
-    static constexpr float kBubbleExplosionRadius = 350.0f;
+    static constexpr float kBubbleMinRadius = 80.0f;
+    static constexpr float kBubbleMaxRadius = 250.0f;
+    static constexpr float kBubbleExplosionRadius = 450.0f;
 
     static constexpr int kBubbleWarningTime = 60 * 3;
     static constexpr int kBubbleExplosionTime = 30;

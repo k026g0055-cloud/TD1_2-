@@ -75,8 +75,21 @@ void Blue_Boss::Update(Vector2 playerPosition)
 	UpdateSpecialAttack(playerPosition);
 	UpdateCageBullets();
 
-	const bool isWaiting = attackState == AttackState::WAIT;
-	Boss::Update(isWaiting, isWaiting);
+	const bool isWaiting =
+		attackState == AttackState::WAIT;
+
+	// バブル攻撃中
+	const bool isBubbleAttack =
+		attackState == AttackState::ATTACK &&
+		attackType == AttackType::BUBBLE;
+
+	// 通常攻撃できる状態
+	const bool canAttack = isWaiting || isBubbleAttack;
+
+	// 移動できる状態
+	const bool canMove = isWaiting || isBubbleAttack;
+
+	Boss::Update(canAttack, canMove);
 
 	UpdateAnimation();
 }

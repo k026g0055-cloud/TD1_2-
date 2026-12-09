@@ -671,6 +671,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 					// B攻撃も召喚植物のHPを1減らし、命中した弾は消す。
 				// B攻撃の当たり判定
+					// B攻撃の当たり判定
 					for (int i = 0; i < player.GetMaxBullets(); i++)
 					{
 						// 使用していない弾は無視
@@ -679,8 +680,35 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 							continue;
 						}
 
-						const float radius = player.GetBulletRadius(i);
-						if (green.TryBreakPlant(player.GetBulletPosition(i), { radius, radius }, sound)) {
+						const Vector2 bulletPosition =
+							player.GetBulletPosition(i);
+
+						const float radius =
+							player.GetBulletRadius(i);
+
+						// 植物への攻撃
+						if (green.TryBreakPlant(
+							bulletPosition,
+							{ radius, radius },
+							sound))
+						{
+							player.DeactivateBullet(i);
+						}
+						// ボス本体への攻撃
+						else if (green.IsBulletHit(
+							bulletPosition,
+							radius))
+						{
+							// 植物が存在しない場合のみダメージ
+							if (!green.IsPlantActive())
+							{
+								green.TakeDamage(
+									player.GetBulletDamage(i)
+								);
+
+								sound.PlaySE(SE_BOSS_DAMAGE);
+							}
+
 							player.DeactivateBullet(i);
 						}
 					}

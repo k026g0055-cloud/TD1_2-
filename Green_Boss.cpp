@@ -17,7 +17,7 @@ namespace {
 	const int kWindBladeDelayFrames = 8;
 	const float kWindBladeSideSpacing = 30.0f;
 	const int kWindBladeRadius = 20;
-	const float kDashSpeed = 14.0f;
+	const float kDashSpeed = 12.0f;
 	const float kWindSpeed = 10.0f;
 	const float kWindSpread = 0.25f;
 	const int kTornadoFrames = 150;
@@ -701,8 +701,6 @@ bool Green::TryBreakPlant(
 			{
 				BreakPlants();
 			}
-
-			return true;
 		}
 	}
 

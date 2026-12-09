@@ -72,7 +72,7 @@ private:
 	static const int kMaxWindBladeMarks = 48;
 	WindBladeMark windBladeMarks_[kMaxWindBladeMarks] = {};
 	int nextWindBladeMark_ = 0;
-	static constexpr int kPlantCount = 9;
+	static constexpr int kPlantCount = 6;
 
 	bool hasHealedAtHalf_ = false;
 	bool hasHealedAtQuarter_ = false;
@@ -106,7 +106,7 @@ private:
 	DashPath dashPath_;
 	float windAngle_ = 0.0f;
 
-	static constexpr int kPlantMaxHp = 3;
+	static constexpr int kPlantMaxHp = 2;
 	static constexpr float kPlantRadius = 24.0f;
 	static constexpr int kStunnedTime = 180;
 
