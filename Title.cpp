@@ -195,11 +195,6 @@ void Title::DrawModeSelect() const
 		16, 16,
 		0.0f, WHITE, kFillModeSolid
 	);
-
-	Novice::ScreenPrintf(
-		400, 680,
-		"SPACE / A: Select    ESC / B: Back"
-	);
 }
 
 

@@ -218,7 +218,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			}
 		}
 
-
 		switch (currentSceen)
 		{
 		case TITLE:
@@ -273,7 +272,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			// QTE中は攻撃アイコンを表示しない
 			if (!qte.IsPlaying())
 			{
-				player.DrawUI();
+				player.DrawUI(input);
 			}
 
 
@@ -331,8 +330,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				// ボス更新
 				boss.Update();
 
-				// 描画
-				map.DebugBoss(camera);
 				boss.Draw(camera);
 				player.Draw(camera);
 				player.DrawHp();
@@ -340,7 +337,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				// QTE中は攻撃アイコンを表示しない
 				if (!qte.IsPlaying())
 				{
-					player.DrawUI();
+					player.DrawUI(input);
 				}
 
 				// QTEは一番手前に描画
@@ -572,7 +569,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				// QTE中は攻撃アイコンを表示しない
 				if (!qte.IsPlaying())
 				{
-					player.DrawUI();
+					player.DrawUI(input);
 				}
 				pink.DrawHpGauge(GameSprites::bossHpPink);
 				qte.Draw();
@@ -720,7 +717,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				// QTE中は攻撃アイコンを表示しない
 				if (!qte.IsPlaying())
 				{
-					player.DrawUI();
+					player.DrawUI(input);
 				}
 				green.DrawHpGauge(GameSprites::bossHpGreen);
 				qte.Draw();
@@ -980,7 +977,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				// QTE中は攻撃アイコンを表示しない
 				if (!qte.IsPlaying())
 				{
-					player.DrawUI();
+					player.DrawUI(input);
 				}
 				// ボスのHPゲージ
 				blue_boss.DrawHpGauge(GameSprites::bossHpBlue);
@@ -1047,7 +1044,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 			Novice::DrawBox(0, 0, kWindowWidth, kWindowHeight, 0.0f, 0x00000099, kFillModeSolid);
 			Novice::DrawSprite(0, 0, GameSprites::bossClear.texture, 1.0f, 1.0f, 0.0f, WHITE);
-			Novice::ScreenPrintf(550, 605, "SPACE / A: Next");
 
 			bossDefeatedTimer.Update();
 			const bool continuePressed =

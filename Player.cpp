@@ -757,26 +757,39 @@ void Player::DrawAttackEffect(const Camera& camera) const
 	);
 }
 
-void Player::DrawUI() const
+void Player::DrawUI(const InputManager& input) const
 {
 	// アイコンの表示サイズ
 	const Vector2 iconSize = { 80.0f, 80.0f };
 
-	// A攻撃の中心座標
+	// 攻撃アイコンの中心座標
 	const Vector2 attackAPosition = { 1100.0f, 640.0f };
-
-	// B攻撃の中心座標
 	const Vector2 attackBPosition = { 1200.0f, 640.0f };
 
-	// A攻撃アイコン
-	GameSprites::attackAIcon.Draw(
-		attackAPosition,
-		iconSize
-	);
+	if (input.IsControllerConnected())
+	{
+		// コントローラー用
+		GameSprites::attackAIcon.Draw(
+			attackAPosition,
+			iconSize
+		);
 
-	// B攻撃アイコン
-	GameSprites::attackBIcon.Draw(
-		attackBPosition,
-		iconSize
-	);
+		GameSprites::attackBIcon.Draw(
+			attackBPosition,
+			iconSize
+		);
+	}
+	else
+	{
+		// キーボード用
+		GameSprites::attackKIcon.Draw(
+			attackAPosition,
+			iconSize
+		);
+
+		GameSprites::attackLIcon.Draw(
+			attackBPosition,
+			iconSize
+		);
+	}
 }
