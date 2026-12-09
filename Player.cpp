@@ -13,7 +13,7 @@ void Player::Initialize()
 {
 	position_ = { 640.0f, 360.0f };
 	direction_ = { 0.0f, 1.0f };
-	hp_ = 5;
+	hp_ = kMaxHp;
 	state_ = NORMAL;
 	attackTimer_.Reset();
 	attackDamage_ = 0;
@@ -693,5 +693,42 @@ void Player::ResolveCircleCollision(
 	if (isFound)
 	{
 		position_ = bestPosition;
+	}
+}
+
+void Player::DrawHp() const
+{
+	// ハートの描画サイズ
+	const Vector2 heartSize = { 48.0f, 48.0f };
+
+	// 最初のハートの中心座標
+	const Vector2 startPosition = { 56.0f, 48.0f };
+
+	// ハート同士の間隔
+	const float spacing = 8.0f;
+
+	for (int i = 0; i < kMaxHp; i++)
+	{
+		Vector2 drawPosition = {
+			startPosition.x + i * (heartSize.x + spacing),
+			startPosition.y
+		};
+
+		if (i < hp_)
+		{
+			// HPが残っているハート
+			GameSprites::heartFull.Draw(
+				drawPosition,
+				heartSize
+			);
+		}
+		else
+		{
+			// HPが減ったハート
+			GameSprites::heartEmpty.Draw(
+				drawPosition,
+				heartSize
+			);
+		}
 	}
 }

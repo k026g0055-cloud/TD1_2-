@@ -396,59 +396,45 @@ bool Boss::IsDead()const
 	return hp_ <= 0;
 }
 
-void Boss::DrawHpGauge() const
+void Boss::DrawHpGauge(
+	const GameSprites::Sprite& gaugeSprite
+) const
 {
-	// ゲージのサイズ
-	const int gaugeWidth = 800;
-	const int gaugeHeight = 24;
+	// 枠の描画位置とサイズ
+	const Vector2 position = { 640.0f, 656.0f };
+	const Vector2 size = { 640.0f, 64.0f };
 
-	// ゲージの描画位置
-	const int gaugeX = (kWindowWidth - gaugeWidth) / 2;
-	const int gaugeY = 40;
+	// 枠を描画
+	GameSprites::bossHpFrame.Draw(position, size);
 
 	// HPの割合
-	float rate =
+	const float rate =
 		static_cast<float>(hp_) /
 		static_cast<float>(maxHp_);
 
-	// 残りHPのゲージ幅
-	int currentWidth =
-		static_cast<int>(gaugeWidth * rate);
+	// 残りHPに応じたバーの横幅
+	const int currentWidth =
+		static_cast<int>(568.0f * rate);
 
-	// ゲージの背景
-	Novice::DrawBox(
-		gaugeX, gaugeY,
-		gaugeWidth, gaugeHeight,
-		0.0f, 0x333333FF,
-		kFillModeSolid
-	);
+	// バーの描画位置（左上）
+	const int drawX = 356;
+	const int drawY = 648;
 
-	// 残りHP
 	if (currentWidth > 0)
 	{
-		Novice::DrawBox(
-			gaugeX, gaugeY,
-			currentWidth, gaugeHeight,
-			0.0f, 0xFF4488FF,
-			kFillModeSolid
+		Novice::DrawQuad(
+			drawX, drawY,
+			drawX + currentWidth, drawY,
+			drawX, drawY + 16,
+			drawX + currentWidth, drawY + 16,
+			36, 24,
+			currentWidth, 16,
+			gaugeSprite.texture,
+			WHITE
 		);
 	}
-
-	// ゲージの外枠
-	Novice::DrawBox(
-		gaugeX, gaugeY,
-		gaugeWidth, gaugeHeight,
-		0.0f, WHITE,
-		kFillModeWireFrame
-	);
-
-	// HPの数値
-	Novice::ScreenPrintf(
-		gaugeX, gaugeY - 20,
-		"BOSS HP : %d / %d",
-		hp_, maxHp_
-	);
 }
+
 
 bool Boss::IsMeleeHit(
 	Vector2 attackPosition,

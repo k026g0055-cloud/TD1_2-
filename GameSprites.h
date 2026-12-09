@@ -83,6 +83,32 @@ namespace GameSprites {
 	inline Sprite keyK{ "./Resources/Images/keyboard_K.png", 32, 32 };
 	inline Sprite keyL{ "./Resources/Images/keyboard_L.png", 32, 32 };
 
+	// プレイヤーのHPアイコン
+	inline Sprite heartFull{
+		"./Resources/Images/heartFull.png", 64, 64
+	};
+
+	inline Sprite heartEmpty{
+		"./Resources/Images/heartEmpty.png", 64, 64
+	};
+
+	// ボスのHPゲージ
+	inline Sprite bossHpFrame{
+		"./Resources/Images/bossHpFrame.png", 640, 64
+	};
+
+	inline Sprite bossHpPink{
+		"./Resources/Images/bossHpPink.png", 640, 64
+	};
+
+	inline Sprite bossHpGreen{
+		"./Resources/Images/bossHpGreen.png", 640, 64
+	};
+
+	inline Sprite bossHpBlue{
+		"./Resources/Images/bossHpBlue.png", 640, 64
+	};
+
 	// プレイヤー正面
 	inline Sprite playerFront[4] = {
 		{ "./Resources/Images/player_front1.png", 96, 96 },
@@ -151,7 +177,7 @@ namespace GameSprites {
 			&keyI, &keyJ, &keyK, &keyL,
 			&playMap, &pinkEntrance, &pinkEntranceCleared, &blueEntrance, &blueEntranceCleared,
 			&greenEntrance, &greenEntranceCleared, &gameOverRetry, &gameOverTitle,
-			&gameClearRetry, &gameClearTitle, &pauseMenu
+			&gameClearRetry, &gameClearTitle, &pauseMenu,& bossHpFrame,& bossHpPink,& bossHpGreen,& bossHpBlue
 		};
 
 		for (Sprite* sprite : sprites) {

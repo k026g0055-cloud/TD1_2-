@@ -292,6 +292,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			player.Debug();
 			map.DrawPlay(camera, isPinkDefeated, isBlueDefeated, isGreenDefeated);
 			player.Draw(camera);
+			player.DrawHp(); 
 
 			break;
 		}
@@ -356,6 +357,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				map.DebugBoss(camera);
 				boss.Draw(camera);
 				player.Draw(camera);
+				player.DrawHp();
 
 				// 操作説明
 				Novice::ScreenPrintf(
@@ -593,7 +595,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				map.DrawPinkBoss(camera);
 				pink.Draw(camera);
 				player.Draw(camera);
-				pink.DrawHpGauge();
+				player.DrawHp();
+				pink.DrawHpGauge(GameSprites::bossHpPink);
 				qte.Draw();
 
 
@@ -715,7 +718,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				map.DebugBoss(camera);
 				green.Draw(camera);
 				player.Draw(camera);
-				green.DrawHpGauge();
+				player.DrawHp();
+				green.DrawHpGauge(GameSprites::bossHpGreen);
 				qte.Draw();
 
 				if (player.GetHp() <= 0)
@@ -982,9 +986,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				map.DebugBoss(camera);
 				blue_boss.Draw(camera);
 				player.Draw(camera);
+				player.DrawHp();
 
 				// ボスのHPゲージ
-				blue_boss.DrawHpGauge();
+				blue_boss.DrawHpGauge(GameSprites::bossHpBlue);
 
 				// QTEは一番手前に描画
 				qte.Draw();
@@ -1046,14 +1051,30 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				break;
 			}
 
-			// 全ボス撃破判定
-			if (currentSceen == PLAY &&
-				isPinkDefeated &&
-				isGreenDefeated &&
-				isBlueDefeated)
+			// プレイヤーの描画
+			player.Draw(camera);
+			player.DrawHp();
+
+			// 撃破メッセージ
+			Novice::ScreenPrintf(
+				550, 300,
+				"BOSS DEFEATED!!"
+			);
+
+			// 撃破演出の終了
+			if (!sound.IsBGMPlaying())
 			{
-				clearRetrySelected = false;
-				currentSceen = GAME_CLEAR;
+				// 全ボス撃破判定
+				if (isPinkDefeated &&
+					isGreenDefeated &&
+					isBlueDefeated)
+				{
+					currentSceen = GAME_CLEAR;
+				}
+				else
+				{
+					returnToPlay();
+				}
 			}
 
 			break;
