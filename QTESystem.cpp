@@ -446,32 +446,6 @@ void QTESystem::NextSet(SoundManager& sound)
 	// confirmedDirection_はリセットしない
 }
 
-// コマンド名
-const char* QTESystem::GetCommandText(
-	QTECommand command) const
-{
-	switch (command)
-	{
-	case CMD_A: return "A";
-	case CMD_B: return "B";
-	case CMD_X: return "X";
-	case CMD_Y: return "Y";
-
-	case CMD_UP: return "UP";
-	case CMD_DOWN: return "DOWN";
-	case CMD_LEFT: return "LEFT";
-	case CMD_RIGHT: return "RIGHT";
-
-	case CMD_UP_LEFT: return "UP-LEFT";
-	case CMD_UP_RIGHT: return "UP-RIGHT";
-	case CMD_DOWN_LEFT: return "DOWN-LEFT";
-	case CMD_DOWN_RIGHT: return "DOWN-RIGHT";
-
-	default: return "";
-	}
-}
-
-
 void QTESystem::DrawCommandArrow(
 	QTECommand command, int centerX, int centerY, unsigned int color
 ) const
@@ -482,11 +456,6 @@ void QTESystem::DrawCommandArrow(
 	);
 }
 
-
-void QTESystem::Debug()
-{
-	Novice::ScreenPrintf(1100, 10, "commandTimer %d", commandTimer_);
-}
 
 void QTESystem::DrawXboxButtons() const
 {
@@ -517,41 +486,12 @@ void QTESystem::Draw() const
 	Novice::DrawBox(290, 150, 700, 350, 0.0f, 0x101A2A80, kFillModeSolid);
 	GameSprites::qtePanel.Draw({ 640.0f, 325.0f }, { 700.0f, 350.0f });
 
-	if (state_ == QTE_SUCCESS)
+	if (state_ != QTE_PLAYING)
 	{
-		Novice::ScreenPrintf(
-			530, 280,
-			"QTE SUCCESS!"
-		);
-
-		Novice::ScreenPrintf(
-			530, 310,
-			"DAMAGE : %d", damage_
-		);
-
+		const unsigned int resultColor = state_ == QTE_SUCCESS ? 0x33AA66FF : 0xCC4444FF;
+		Novice::DrawBox(290, 150, 700, 350, 0.0f, resultColor, kFillModeWireFrame);
 		return;
 	}
-
-	if (state_ == QTE_FAILED)
-	{
-		Novice::ScreenPrintf(
-			530, 280,
-			"QTE FAILED"
-		);
-
-		Novice::ScreenPrintf(
-			530, 310,
-			"DAMAGE : %d", damage_
-		);
-
-		return;
-	}
-
-	Novice::ScreenPrintf(
-		500, 220,
-		"SET : %d / 3",
-		currentSet_ + 1
-	);
 
 	int commandCount = commandCounts_[currentSet_];
 	int boxWidth = 80;
@@ -608,15 +548,6 @@ void QTESystem::Draw() const
 				{ 56.0f, 56.0f }
 			);
 		}
-		else
-		{
-			Novice::ScreenPrintf(
-				x + boxWidth / 2 - 4,
-				y + boxHeight / 2 - 8,
-				"%s",
-				GetCommandText(command)
-			);
-		}
 	}
 
 	// 制限時間ゲージ
@@ -638,13 +569,7 @@ void QTESystem::Draw() const
 		kFillModeSolid
 	);
 
-	Novice::ScreenPrintf(
-		500, 440,
-		"DAMAGE : %d",
-		damage_
-	);
-
-	if (mode_ == QTE_BEGINNER && state_ == QTE_PLAYING)
+	if (mode_ == QTE_BEGINNER)
 	{
 		DrawXboxButtons();
 	}

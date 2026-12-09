@@ -73,6 +73,7 @@ namespace GameSprites {
 	inline Sprite playerIdle{ "./Resources/Images/player_front1.png", 96, 96 };
 	inline Sprite playerBullet{ "./Resources/Images/hadoukent.png", 32, 32 };
 	inline Sprite practiceDummy{ "./Resources/Images/kakasi.png", 64, 64 };
+	inline Sprite attackMethod{ "./Resources/Images/AttackMethod.png", 320, 128 };
 	inline Sprite tutorialCompletion{ "./Resources/Images/tutorialCompletion.png", 320, 180 };
 	inline Sprite qtePanel{ "./Resources/Images/Qte.png", 350, 175 };
 	inline Sprite commandArrow{ "./Resources/Images/commandArrow.png", 32, 32 };
@@ -193,7 +194,7 @@ namespace GameSprites {
 			&mandragora, &mandragoraRight, &mandragoraBehind,
 			&windBullet, &windBlade, &tornado, &foam, &foamExplosion, &waterCage, &bambooSpike, &bindingRoots,
 			&bambooSpikeFinish, &bindingRootsFinish, &enemyBullet, &playerIdle, &playerBullet,
-			&practiceDummy, &tutorialCompletion, &qtePanel, &commandArrow, &buttonA, &buttonB, &buttonX, &buttonY,
+			&practiceDummy, &attackMethod, &tutorialCompletion, &qtePanel, &commandArrow, &buttonA, &buttonB, &buttonX, &buttonY,
 			&keyI, &keyJ, &keyK, &keyL,
 			&playMap, &pinkEntrance, &pinkEntranceCleared, &blueEntrance, &blueEntranceCleared,
 			&greenEntrance, &greenEntranceCleared, &gameOverRetry, &gameOverTitle,

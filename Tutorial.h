@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Camera.h"
+#include "GameTimer.h"
 #include "SoundManager.h"
 
 class InputManager;
@@ -22,6 +23,7 @@ public:
 
 private:
 	Camera camera_;
+	GameTimer qteResultTimer_;
 	bool hasHitPracticeDummy_ = false;
 	bool isComplete_ = false;
 	bool returnToTitleSelected_ = true;

@@ -201,7 +201,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 
 		if (input.IsKeyTrigger(DIK_ESCAPE) ||
-		input.IsButtonTrigger(XINPUT_GAMEPAD_BACK))
+			input.IsButtonTrigger(XINPUT_GAMEPAD_BACK))
 		{
 			if (currentSceen == PLAY || currentSceen == BOSS)
 			{
@@ -210,8 +210,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				previousScene = currentSceen;
 				pauseSelection = Resume;
 				currentSceen = MENU;
-			}
-			else if (currentSceen == MENU)
+			} else if (currentSceen == MENU)
 			{
 				sound.PlaySE(SE_CANCEL);
 
@@ -236,8 +235,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				currentBoss = BossType::Tutorial;
 				currentSceen = BOSS;
 				break;
-			}
-			else if (title.isStart())
+			} else if (title.isStart())
 			{
 				selectedMode = title.GetMode();
 				startNewGame();
@@ -303,9 +301,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					{
 						qte.Start(QTE_BEGINNER);
 						qteStarted = true;
-					}
-					else if (input.IsKeyTrigger(DIK_2) ||
-					 input.IsButtonTrigger(XINPUT_GAMEPAD_DPAD_RIGHT))
+					} else if (input.IsKeyTrigger(DIK_2) ||
+						input.IsButtonTrigger(XINPUT_GAMEPAD_DPAD_RIGHT))
 					{
 						qte.Start(QTE_ADVANCED);
 						qteStarted = true;
@@ -322,8 +319,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				if (!qte.IsPlaying())
 				{
 					player.Update(input, map, sound);
-				}
-				else if (qte.GetMode() == QTE_BEGINNER)
+				} else if (qte.GetMode() == QTE_BEGINNER)
 				{
 					player.UpdateMove(input, map);
 				}
@@ -500,9 +496,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 						}
 						// ボス本体への攻撃（追加）
 						else if (!pink.IsBarrierActive() &&
-								pink.IsMeleeHit(
-									player.GetAttackPosition(),
-									halfSize))
+							pink.IsMeleeHit(
+								player.GetAttackPosition(),
+								halfSize))
 						{
 							pink.TakeDamage(player.GetAttackDamage());
 
@@ -536,8 +532,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 								sound))
 							{
 								player.DeactivateBullet(i);
-							}
-							else if (pink.IsBulletHit(
+							} else if (pink.IsBulletHit(
 								bulletPosition, radius))
 							{
 								// バリア中は本体にダメージを与えない
@@ -591,8 +586,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				{
 					retrySelected = true;
 					currentSceen = GAME_OVER;
-				}
-				else if (pink.IsDead())
+				} else if (pink.IsDead())
 				{
 					isPinkDefeated = true;
 					startBossDefeated();
@@ -613,11 +607,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 						green.TakeDamage(qte.GetDamage());
 						qte.Reset();
 					}
-
-
-				}
-				else
-				{
+				} else {
 					player.Update(input, map, sound);
 					// 移動範囲の制限
 					player.ClampToArea(
@@ -751,7 +741,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				}
 
 				break;
-#pragma endregion
 			}
 
 			case BossType::Blue:
@@ -1012,8 +1001,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					retrySelected = true;
 					qte.Reset();
 					currentSceen = GAME_OVER;
-				}
-				else if (blue_boss.IsDead())
+				} else if (blue_boss.IsDead())
 				{
 					isBlueDefeated = true;
 					startBossDefeated();
@@ -1181,10 +1169,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					retrySelected = true;
 					sound.PlaySE(SE_SELECT);
 				}
-			}
-			else if (input.IsKeyTrigger(DIK_DOWN) ||
-					 input.IsKeyTrigger(DIK_S) ||
-					 input.IsButtonTrigger(XINPUT_GAMEPAD_DPAD_DOWN))
+			} else if (input.IsKeyTrigger(DIK_DOWN) ||
+				input.IsKeyTrigger(DIK_S) ||
+				input.IsButtonTrigger(XINPUT_GAMEPAD_DPAD_DOWN))
 			{
 				if (retrySelected)
 				{
@@ -1210,8 +1197,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					player.Initialize();
 					qte.Reset();
 					startBossBattle(currentBoss);
-				}
-				else
+				} else
 				{
 					title.Initialize();
 					currentSceen = TITLE;

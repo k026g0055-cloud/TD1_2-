@@ -12,6 +12,7 @@ namespace {
 	constexpr Vector2 kDummyPosition{ 760.0f, 560.0f };
 	constexpr Vector2 kDummySize{ 80.0f, 80.0f };
 	constexpr Vector2 kDummyHitRadius{ 30.0f, 30.0f };
+	constexpr int kQteResultFrames = 120;
 	constexpr float kPracticeWidth = static_cast<float>(kWindowWidth);
 	constexpr float kPracticeHeight = static_cast<float>(kWindowHeight);
 }
@@ -20,6 +21,7 @@ void Tutorial::Initialize(Player& player, QTESystem& qte) {
 	hasHitPracticeDummy_ = false;
 	isComplete_ = false;
 	returnToTitleSelected_ = true;
+	qteResultTimer_.Reset();
 	qte.Reset();
 	player.Initialize();
 	player.SetPosition(kPlayerStart);
@@ -78,31 +80,32 @@ bool Tutorial::Update(
         return false;
     }
 
-    // QTE実行中
     if (qte.IsPlaying())
     {
-        qte.Update(input,sound);
+        qte.Update(input, sound);
+        if (qte.IsSuccess() || qte.IsFailed())
+        {
+            qteResultTimer_.Start(kQteResultFrames);
+        }
         return false;
     }
 
-    // QTE結果画面
     if (qte.IsSuccess() || qte.IsFailed())
     {
-        if (!confirmPressed)
+        qteResultTimer_.Update();
+        if (!qteResultTimer_.IsFinished())
         {
             return false;
         }
-
-        // 決定音
-        sound.PlaySE(SE_DECISION);
 
         if (qte.GetMode() == QTE_ADVANCED)
         {
             isComplete_ = true;
-            return false;
         }
-
-        qte.Start(QTE_ADVANCED);
+        else
+        {
+            qte.Start(qte.IsSuccess() ? QTE_ADVANCED : QTE_BEGINNER);
+        }
         return false;
     }
 
@@ -161,31 +164,13 @@ void Tutorial::Draw(const Player& player, const QTESystem& qte) const {
 		);
 		const int cursorY = returnToTitleSelected_ ? 394 : 574;
 		Novice::DrawBox(370, cursorY, 16, 16, 0.0f, WHITE, kFillModeSolid);
-		Novice::ScreenPrintf(532, 660, "SPACE or A: Select");
 		return;
 	}
 
-	const bool hasResult = qte.IsSuccess() || qte.IsFailed();
-	if (!qte.IsPlaying() && !hasResult) {
-		Novice::ScreenPrintf(470, 70, "1 / 3  NORMAL ATTACK");
-		Novice::ScreenPrintf(360, 105, "WASD / Left stick: Move    K / A: Hit the dummy");
-	} else {
-		const bool isBeginner = qte.GetMode() == QTE_BEGINNER;
-		Novice::ScreenPrintf(470, 70, isBeginner ? "2 / 3  BEGINNER" : "3 / 3  ADVANCED");
-		Novice::ScreenPrintf(
-			395, 105,
-			isBeginner ? "Keyboard: A=K  B=L  X=J  Y=I"
-			           : "Enter the direction with WASD or the left stick"
-		);
-
+	if (qte.IsPlaying() || qte.IsSuccess() || qte.IsFailed()) {
 		qte.Draw();
-
-		if (hasResult) {
-			const char* prompt = isBeginner ? "SPACE or A: Next - Advanced"
-			                                : "SPACE or A: Finish practice";
-			Novice::ScreenPrintf(420, 625, "%s", prompt);
-		}
+		return;
 	}
 
-	Novice::ScreenPrintf(470, 675, "ESC or BACK: Menu");
+	GameSprites::attackMethod.Draw({ 720.0f, 156.0f }, { 640.0f, 256.0f });
 }
