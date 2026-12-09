@@ -5,6 +5,7 @@
 
 #include <Novice.h>
 #include <cmath>
+#include <cstdlib>
 #include <algorithm>
 #include <limits>
 
@@ -270,23 +271,41 @@ bool Green::TryHitBody(
 }
 
 void Green::SummonPlants() {
-	const float kMargin = 48.0f;
-	const float kMapWidthPx = kBossMapWidth * kTileSize;
-	const float kMapHeightPx = kBossMapHeight * kTileSize;
-
+	constexpr float kMargin = 48.0f;
+	constexpr float kSpacing = 110.0f;
+	constexpr int kJitter = 20;
+	constexpr int kSpawnColumns = 5;
+	constexpr int kSpawnRows = 4;
+	constexpr float kSpawnWidth = (kSpawnColumns - 1) * kSpacing;
+	constexpr float kSpawnHeight = (kSpawnRows - 1) * kSpacing;
+	constexpr float kInset = kMargin + kJitter;
 	const Vector2 origin = GetPosition();
+	const float left = std::clamp(origin.x - kSpawnWidth * 0.5f,
+		kInset, kBossMapWidth * kTileSize - kInset - kSpawnWidth);
+	const float top = std::clamp(origin.y - kSpawnHeight * 0.5f,
+		kInset, kBossMapHeight * kTileSize - kInset - kSpawnHeight);
 
-	for (int i = 0;i < kPlantCount;i++) {
-		const float offsetX = static_cast<float>(i - 1) * 110.0f;
-		const float offsetY = i == 1 ? 140.0f : 70.0f;
+	Vector2 spawnPoints[kSpawnRows * kSpawnColumns];
+	int pointCount = 0;
+	for (int row = 0; row < kSpawnRows; ++row) {
+		for (int column = 0; column < kSpawnColumns; ++column) {
+			const Vector2 point = {
+				left + column * kSpacing + (std::rand() % (2 * kJitter + 1) - kJitter),
+				top + row * kSpacing + (std::rand() % (2 * kJitter + 1) - kJitter)
+			};
+			if (std::hypot(point.x - origin.x, point.y - origin.y) >= GetRadius() + kPlantRadius) {
+				spawnPoints[pointCount++] = point;
+			}
+		}
+	}
+
+	for (int i = 0; i < kPlantCount; ++i) {
+		const int selected = std::rand() % pointCount;
+		PlantPositions_[i] = spawnPoints[selected];
+		spawnPoints[selected] = spawnPoints[--pointCount];
 
 		plantHp_[i] = kPlantMaxHp;
 		plantDirections_[i] = { 0.0f, 1.0f };
-
-		PlantPositions_[i] = {
-			std::clamp(origin.x + offsetX,kMargin,kMapWidthPx - kMargin),
-			std::clamp(origin.y + offsetY,kMargin,kMapHeightPx - kMargin)
-		};
 	}
 	plantAnimationFrame_ = 0;
 	hasSummonedPlant_ = true;
@@ -597,44 +616,34 @@ void Green::DrawTornado(const Camera& camera)const {
 	);
 }
 
-void Green::DrawRoot(const Camera& camera) const {
-	const Vector2 screen = camera.WorldToScreen(rootPosition_);
-	const int x = static_cast<int>(screen.x);
-	const int y = static_cast<int>(screen.y);
-
-	if (state_ == State::RootWarning) {
-		Novice::DrawEllipse(
-			x, y, 42, 26, 0.0f, 0xAAFF55FF, kFillModeWireFrame
-		);
-		return;
-	}
-
-	Novice::DrawEllipse(
-		x, y, 42, 26, 0.0f, 0x386B30FF, kFillModeSolid
-	);
-
-	const int height = (std::min)(timer_.GetElapsed() + 1, 6) * 12;
-	for (int root = -1;root <= 1;++root) {
-		const int rootHeight = root == 0 ? height : height * 2 / 3;
-		Novice::DrawEllipse(
-			x + root * 22, y - rootHeight / 2,
-			9, rootHeight / 2, 0.0f, 0x79BF42FF, kFillModeSolid
-		);
+namespace {
+	void DrawGroundAttack(const GameSprites::Sprite& animation, const GameSprites::Sprite& finish,
+		Vector2 ground, Vector2 size, bool isWarning, int elapsedFrames, int warningFrames) {
+		constexpr int kWarningPoses = 4;
+		constexpr int kEmergeFrames = 4;
+		constexpr float kGroundAnchorOffset = (46.0f - 32.0f) / 64.0f;
+		const Vector2 center{ ground.x, ground.y - size.y * kGroundAnchorOffset };
+		if (isWarning) {
+			const int frame = (std::min)(elapsedFrames * kWarningPoses / warningFrames, kWarningPoses - 1);
+			animation.Draw(center, size, 0.0f, frame);
+		} else if (elapsedFrames < kEmergeFrames) {
+			animation.Draw(center, size, 0.0f, kWarningPoses);
+		} else {
+			finish.Draw(center, size);
+		}
 	}
 }
-void Green::DrawVine(const Camera& camera)const {
-	const Vector2 screen = camera.WorldToScreen(vinePosition_);
-	const int x = static_cast<int>(screen.x);
-	const int y = static_cast<int>(screen.y);
 
-	Novice::DrawEllipse(
-		x, y, kVineRadiusX, kVineRadiusY,
-		0.0f, 0x99EE55FF, kFillModeWireFrame
-	);
-	if (state_ == State::VineBind) {
-		Novice::DrawEllipse(x, y, 30, 7, 0.7f, 0x44BB44FF, kFillModeSolid);
-		Novice::DrawEllipse(x, y, 30, 7, -0.7f, 0x66DD44DD, kFillModeSolid);
-	}
+void Green::DrawRoot(const Camera& camera) const {
+	DrawGroundAttack(GameSprites::bambooSpike, GameSprites::bambooSpikeFinish,
+		camera.WorldToScreen(rootPosition_), { 98.0f, 184.0f },
+		state_ == State::RootWarning, timer_.GetElapsed(), kRootWarningFrames);
+}
+
+void Green::DrawVine(const Camera& camera) const {
+	DrawGroundAttack(GameSprites::bindingRoots, GameSprites::bindingRootsFinish,
+		camera.WorldToScreen(vinePosition_), { 84.0f, 170.0f },
+		state_ == State::VineWarning, timer_.GetElapsed(), kVineWarningFrames);
 }
 
 bool Green::TryBreakPlant(

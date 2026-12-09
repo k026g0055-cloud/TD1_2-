@@ -540,10 +540,9 @@ void Player::DrawPlayer(Vector2 screenPosition) const
 	// 正面向き
 	else
 	{
-		GameSprites::playerFront[walkFrame_].Draw(
-			screenPosition,
-			drawSize
-		);
+		const GameSprites::Sprite& sprite = isMoving_
+			? GameSprites::playerFront[walkFrame_] : GameSprites::playerIdle;
+		sprite.Draw(screenPosition, drawSize);
 	}
 }
 

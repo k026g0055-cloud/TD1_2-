@@ -7,6 +7,7 @@
 #include <Novice.h>
 #include <cmath>
 #include <cstdlib>
+#include <iterator>
 #include "Collision.h"
 #include "GameSprites.h"
 
@@ -547,60 +548,45 @@ void Blue_Boss::UpdateSpecialAttack(Vector2 playerPosition)
 //========================================================
 // 【描画】バブル攻撃
 //========================================================
-void Blue_Boss::Draw_UpdateSpecialAttack(
-	const Camera& camera) const
+void Blue_Boss::Draw_UpdateSpecialAttack(const Camera& camera) const
 {
-	for (int i = 0;
-		i < kMaxGimmick_GreatTechnique_Bubble;
-		i++)
-	{
-		if (!gimmick_greatTechnique_Bubble[i].isActive)
-		{
+	const bool isExploding = attackState == AttackState::EXPLOSION;
+	if (!isExploding && !IsBubbleActive()) {
+		return;
+	}
+
+	const bool isWarning = !isExploding && specialAttackTimer <= kBubbleWarningTime;
+	constexpr int kFoamFramesPerPose = 8;
+	constexpr float kFoamDiameterScale = 128.0f / 98.0f;
+	const int foamFrame = (kAttackTime - specialAttackTimer) / kFoamFramesPerPose;
+	const int explosionFrame = (kBubbleExplosionTime - specialAttackTimer)
+		* GameSprites::foamExplosion.frameCount / kBubbleExplosionTime;
+	const unsigned int foamTint = isWarning && specialAttackTimer % 20 < 10
+		? 0xFF9999FF : WHITE;
+
+	for (const auto& bubble : gimmick_greatTechnique_Bubble) {
+		if (!bubble.isActive) {
 			continue;
 		}
 
-		Vector2 screenPosition =
-			camera.WorldToScreen(
-				gimmick_greatTechnique_Bubble[i].position
-			);
-
-		// 爆発範囲の予告
-		if (specialAttackTimer <= kBubbleWarningTime)
-		{
+		const Vector2 screen = camera.WorldToScreen(bubble.position);
+		if (isWarning || isExploding) {
+			const int radius = static_cast<int>(kBubbleExplosionRadius);
 			Novice::DrawEllipse(
-				static_cast<int>(screenPosition.x),
-				static_cast<int>(screenPosition.y),
-				static_cast<int>(kBubbleExplosionRadius),
-				static_cast<int>(kBubbleExplosionRadius),
-				0.0f,
-				0xFF000040,
-				kFillModeSolid
+				static_cast<int>(screen.x), static_cast<int>(screen.y),
+				radius, radius, 0.0f, 0xFF000040, kFillModeSolid
 			);
 		}
 
-		unsigned int color = BLUE;
-
-		// 爆発予告
-		if (specialAttackTimer <= kBubbleWarningTime)
-		{
-			// 10フレームごとに色を切り替える
-			if (specialAttackTimer % 20 < 10)
-			{
-				color = RED;
-			}
+		const float foamDiameter = bubble.radius * 2.0f * kFoamDiameterScale;
+		if (isExploding) {
+			const float explosionDiameter = explosionFrame == 0
+				? foamDiameter : kBubbleExplosionRadius * 2.0f;
+			GameSprites::foamExplosion.Draw(screen, { explosionDiameter, explosionDiameter },
+				0.0f, explosionFrame);
+		} else {
+			GameSprites::foam.Draw(screen, { foamDiameter, foamDiameter }, 0.0f, foamFrame, foamTint);
 		}
-
-		Novice::DrawEllipse(
-			static_cast<int>(screenPosition.x),
-			static_cast<int>(screenPosition.y),
-			static_cast<int>(
-				gimmick_greatTechnique_Bubble[i].radius),
-			static_cast<int>(
-				gimmick_greatTechnique_Bubble[i].radius),
-			0.0f,
-			color,
-			kFillModeSolid
-		);
 	}
 }
 
@@ -623,30 +609,14 @@ void Blue_Boss::Draw_UpdateSpecialAttack_2(
 			continue;
 		}
 
-		Vector2 screenPosition =
-			camera.WorldToScreen(tornado.position);
-
-		// 竜巻の中心座標から左上座標へ変換
-		float drawX =
-			screenPosition.x - tornado.width / 2.0f;
-
-		float drawY =
-			screenPosition.y - tornado.height / 2.0f;
-
-		// 透明度をカラーコードに反映
-		unsigned int color =
-			0x00AAFF00u |
-			static_cast<unsigned int>(tornado.alpha);
-
-		Novice::DrawBox(
-			static_cast<int>(drawX),
-			static_cast<int>(drawY),
-			static_cast<int>(tornado.width),
-			static_cast<int>(tornado.height),
-			0.0f,
-			color,
-			kFillModeSolid
-		);
+		const Vector2 screen = camera.WorldToScreen(tornado.position);
+		constexpr int kFramesPerPose = 6;
+		const int spawnTime = kTornadoSpawnInterval * (i / kTornadoPerSet);
+		const int elapsed = kWaterTornadoAttackTime - specialAttackTimer - spawnTime;
+		const int pose = (elapsed / kFramesPerPose)
+			% static_cast<int>(std::size(GameSprites::waterTornado));
+		const unsigned int color = 0xFFFFFF00u | static_cast<unsigned int>(tornado.alpha);
+		GameSprites::waterTornado[pose].Draw(screen, { tornado.width, tornado.height }, 0.0f, 0, color);
 	}
 }
 
