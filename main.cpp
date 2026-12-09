@@ -119,6 +119,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	bool isBlueDefeated = false;
 	bool retrySelected = true;
 	bool clearRetrySelected = false;
+	constexpr int kBossDefeatedFrames = 120;
+	GameTimer bossDefeatedTimer;
 
 
 	const auto startBossBattle = [&](BossType bossType)
@@ -177,7 +179,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			// QTEのリセット
 			qte.Reset();
 
-			// 撃破演出シーンへ遷移
+			// 撃破演出が終われば入力がなくても次へ進む。
+			bossDefeatedTimer.Start(kBossDefeatedFrames);
 			currentSceen = BOSS_DEFEATED;
 		};
 
@@ -604,17 +607,13 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 			case BossType::Green:
 			{
-				if (qte.IsPlaying())
-				{
+				// プレイヤー更新
+				if (qte.IsPlaying()) {
 					qte.Update(input, sound);
-
-					if (qte.IsSuccess() || qte.IsFailed())
-					{
-						if (qte.GetDamage() > 0)
-						{
-							green.TakeDamage(qte.GetDamage());
-							sound.PlaySE(SE_CRITICAL_HIT);
-						}
+					if (qte.IsSuccess() || qte.IsFailed()) {
+						green.TakeDamage(qte.GetDamage());
+						qte.Reset();
+					}
 
 						qte.Reset();
 					}
@@ -650,7 +649,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 					const bool bulletHit = green.CheckBulletHit(player.GetPosition(), playerSize);
 					if (greenHit || bulletHit) {
-						player.TakeDamage(1,sound);
+						player.TakeDamage(1, sound);
 					}
 
 
@@ -672,10 +671,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 						};
 
 						const Vector2 attackPosition = player.GetAttackPosition();
-
-						// 植物への攻撃
-						if (green.TryBreakPlant(
-							attackPosition, halfSize, sound))
+						if (green.TryBreakPlant(attackPosition, halfSize, sound) ||
+							green.TryHitBody(attackPosition, halfSize, player.GetAttackDamage()))
 						{
 							player.SetAttackHit();
 						}
@@ -702,36 +699,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 							continue;
 						}
 
-						const Vector2 bulletPosition =
-							player.GetBulletPosition(i);
-
-						const float radius =
-							player.GetBulletRadius(i);
-
-						// 召喚植物への攻撃
-						if (green.TryBreakPlant(
-							bulletPosition,
-							{ radius, radius },
-							sound))
-						{
-							player.DeactivateBullet(i);
-						}
-						// ボス本体への攻撃
-						else if (green.IsBulletHit(
-							bulletPosition,
-							radius))
-						{
-							// 植物が存在しない場合のみダメージ
-							if (!green.IsPlantActive())
-							{
-								green.TakeDamage(
-									player.GetBulletDamage(i)
-								);
-
-								sound.PlaySE(SE_BOSS_DAMAGE);
-							}
-
-							// 命中した弾を消す
+						const float radius = player.GetBulletRadius(i);
+						if (green.TryBreakPlant(player.GetBulletPosition(i), { radius, radius }, sound)) {
 							player.DeactivateBullet(i);
 						}
 					}
@@ -759,6 +728,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				camera.Update(player.GetPosition());
 
 				// 描画処理
+				// 描画処理
+				map.DrawGreenBoss(camera);
 				green.Draw(camera);
 				player.Draw(camera);
 				player.DrawHp();
@@ -1018,6 +989,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				//==============================
 				// 描画処理
 				//==============================
+				map.DrawBlueBoss(camera);
 				blue_boss.Draw(camera);
 				player.Draw(camera);
 				player.DrawHp();
@@ -1080,38 +1052,29 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				break;
 
 			case BossType::Blue:
+				map.DrawBlueBoss(camera);
 				break;
 
 			case BossType::Green:
-				map.DebugBoss(camera);
+				map.DrawGreenBoss(camera);
 				break;
 
 			default:
 				break;
 			}
 
-			// プレイヤーの描画
 			player.Draw(camera);
-			player.DrawHp();
+			Novice::ScreenPrintf(530, 300, "BOSS DEFEATED");
+			Novice::ScreenPrintf(510, 345, "SPACE / A: Continue");
 
-			// QTE中は攻撃アイコンを表示しない
-			if (!qte.IsPlaying())
-			{
-				player.DrawUI();
-			}
-
-			// 撃破演出の終了
-			if (!sound.IsBGMPlaying())
-			{
-				// 全ボス撃破判定
-				if (isPinkDefeated &&
-					isGreenDefeated &&
-					isBlueDefeated)
-				{
+			bossDefeatedTimer.Update();
+			const bool continuePressed =
+				input.IsKeyTrigger(DIK_SPACE) || input.IsButtonTrigger(XINPUT_GAMEPAD_A);
+			if (bossDefeatedTimer.IsFinished() || continuePressed) {
+				if (isPinkDefeated && isGreenDefeated && isBlueDefeated) {
+					clearRetrySelected = false;
 					currentSceen = GAME_CLEAR;
-				}
-				else
-				{
+				} else {
 					returnToPlay();
 				}
 			}
