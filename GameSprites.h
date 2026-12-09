@@ -187,6 +187,22 @@ namespace GameSprites {
 		{ "./Resources/Images/attackEffect4.png", 128, 128 }
 	};
 
+	// 水の檻の弾
+	inline Sprite cageBullet[4] = {
+		{ "./Resources/Images/cageBullet1.png", 48,48 },
+		{ "./Resources/Images/cageBullet2.png", 48,48 },
+		{ "./Resources/Images/cageBullet3.png", 48,48 },
+		{ "./Resources/Images/cageBullet4.png", 48,48 }
+	};
+
+	// 水の檻の周囲の敵
+	inline Sprite cageEnemy[4] = {
+		{ "./Resources/Images/cageEnemy1.png", 64,64 },
+		{ "./Resources/Images/cageEnemy2.png", 64,64 },
+		{ "./Resources/Images/cageEnemy3.png", 64,64 },
+		{ "./Resources/Images/cageEnemy4.png", 64,64 }
+	};
+
 
 	inline void Load() {
 		Sprite* sprites[] = {
@@ -254,6 +270,18 @@ namespace GameSprites {
 		{
 			greenBoss[i].texture =
 				Novice::LoadTexture(greenBoss[i].path);
+		}
+
+		// 水の檻の弾の画像読み込み
+		for (Sprite& frame : cageBullet)
+		{
+			frame.texture = Novice::LoadTexture(frame.path);
+		}
+
+		// 小タコの画像読み込み
+		for (Sprite& frame : cageEnemy)
+		{
+			frame.texture = Novice::LoadTexture(frame.path);
 		}
 	}
 }

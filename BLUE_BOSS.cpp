@@ -639,14 +639,17 @@ void Blue_Boss::Draw(const Camera& camera)
 			Vector2 bulletScreenPosition =
 				camera.WorldToScreen(cageBullets_[i].position);
 
-			Novice::DrawEllipse(
-				static_cast<int>(bulletScreenPosition.x),
-				static_cast<int>(bulletScreenPosition.y),
-				static_cast<int>(cageBullets_[i].radius),
-				static_cast<int>(cageBullets_[i].radius),
-				0.0f,
-				WHITE,
-				kFillModeSolid
+			// 弾の進行方向から回転角度を計算
+			float angle = atan2f(
+				cageBullets_[i].velocity.y,
+				cageBullets_[i].velocity.x
+			) + kPi;
+
+			// 水の弾を描画
+			GameSprites::cageBullet[cageBulletAnimationFrame_].Draw(
+				bulletScreenPosition,
+				{ 48.0f, 48.0f },
+				angle
 			);
 		}
 	}
@@ -656,35 +659,6 @@ void Blue_Boss::Draw(const Camera& camera)
 
 	// 竜巻攻撃描画
 	Draw_UpdateSpecialAttack_2(camera);
-
-	// デバッグ表示
-	Novice::ScreenPrintf(
-		10, 30,
-		"Timer : %d",
-		specialAttackTimer
-	);
-
-	Novice::ScreenPrintf(
-		10, 50,
-		"State : %d",
-		static_cast<int>(attackState)
-	);
-
-	Novice::ScreenPrintf(
-		10, 70,
-		"AttackType : %d",
-		static_cast<int>(attackType)
-	);
-
-	Novice::ScreenPrintf(
-		10, 90, "Tornado Active : %d",
-		gimmick_greatTechnique_WaterTornado[0].isActive
-	);
-
-	Novice::ScreenPrintf(
-		10, 110, "Tornado Alpha : %.1f",
-		gimmick_greatTechnique_WaterTornado[0].alpha
-	);
 }
 
 //========================================================
@@ -935,14 +909,10 @@ void Blue_Boss::DrawWaterCage(
 				cageEnemies_[i].position
 			);
 
-		Novice::DrawEllipse(
-			static_cast<int>(enemyScreenPosition.x),
-			static_cast<int>(enemyScreenPosition.y),
-			static_cast<int>(cageEnemies_[i].radius),
-			static_cast<int>(cageEnemies_[i].radius),
-			0.0f,
-			0x0088FFFF,
-			kFillModeSolid
+		// 小タコのアニメーション描画
+		GameSprites::cageEnemy[cageEnemyAnimationFrame_].Draw(
+			enemyScreenPosition,
+			{ 64.0f, 64.0f }
 		);
 	}
 }
@@ -1240,4 +1210,29 @@ void Blue_Boss::UpdateAnimation()
 		animationFrame_ =
 			(animationFrame_ + 1) % kAnimationFrameCount;
 	}
+
+	// 水の弾のアニメーション
+	cageBulletAnimationTimer_++;
+
+	if (cageBulletAnimationTimer_ >= kCageBulletAnimationInterval)
+	{
+		cageBulletAnimationTimer_ = 0;
+
+		cageBulletAnimationFrame_ =
+			(cageBulletAnimationFrame_ + 1)
+			% static_cast<int>(std::size(GameSprites::cageBullet));
+	}
+
+	// 小タコのアニメーション
+	cageEnemyAnimationTimer_++;
+
+	if (cageEnemyAnimationTimer_ >= kCageEnemyAnimationInterval)
+	{
+		cageEnemyAnimationTimer_ = 0;
+
+		cageEnemyAnimationFrame_ =
+			(cageEnemyAnimationFrame_ + 1)
+			% static_cast<int>(std::size(GameSprites::cageEnemy));
+	}
+
 }
