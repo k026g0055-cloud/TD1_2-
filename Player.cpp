@@ -368,15 +368,6 @@ void Player::SetPosition(Vector2 position) {
 	position_ = position;
 }
 
-void Player::Debug()
-{
-	Novice::ScreenPrintf(10, 30, "position {%.2f : %.2f}", position_.x, position_.y);
-	Novice::ScreenPrintf(10, 70, "State : %d", static_cast<int>(state_));
-	Novice::ScreenPrintf(10, 90, "AttackTimer : %d", attackTimer_.GetElapsed());
-}
-
-
-
 //プレイヤの当たり判定とカ
 bool Player::IsAttackActive()const
 {

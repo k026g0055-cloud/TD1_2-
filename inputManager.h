@@ -20,8 +20,6 @@ public:
     bool IsKeyDown(int key) const;
     bool IsKeyTrigger(int key) const;
 
-    void DrawDebug() const;
-
 private:
     Vector2 GetStickDirection(
         SHORT x, SHORT y, SHORT deadZone) const;

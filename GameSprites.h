@@ -214,17 +214,10 @@ namespace GameSprites {
 			&keyI, &keyJ, &keyK, &keyL,
 			&playMap, &pinkEntrance, &pinkEntranceCleared, &blueEntrance, &blueEntranceCleared,
 			&greenEntrance, &greenEntranceCleared, &gameOverRetry, &gameOverTitle,
-			& bossClear,& gameClearRetry,& gameClearTitle,& pauseMenu,
+			&bossClear, &gameClearRetry, &gameClearTitle, &pauseMenu,
+			&attackAIcon, &attackBIcon, &heartFull, &heartEmpty,
+			&bossHpFrame, &bossHpPink, &bossHpGreen, &bossHpBlue
 
-			// 攻撃アイコン
-			& attackAIcon,& attackBIcon,
-
-			// プレイヤーのHP
-			& heartFull,& heartEmpty,
-
-			// ボスのHPゲージ
-			& bossHpFrame,& bossHpPink,& bossHpGreen,& bossHpBlue
-		
 		};
 
 		for (Sprite* sprite : sprites) {

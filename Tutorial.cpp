@@ -8,10 +8,10 @@
 #include <Novice.h>
 
 namespace {
-	constexpr Vector2 kPlayerStart{ 545.0f, 560.0f };
 	constexpr Vector2 kDummyPosition{ 760.0f, 560.0f };
+	constexpr Vector2 kPlayerStart{ kDummyPosition.x, kDummyPosition.y - 140.0f };
 	constexpr Vector2 kDummySize{ 80.0f, 80.0f };
-	constexpr Vector2 kDummyHitRadius{ 30.0f, 30.0f };
+	constexpr float kDummyRadius = 30.0f;
 	constexpr int kQteResultFrames = 120;
 	constexpr float kPracticeWidth = static_cast<float>(kWindowWidth);
 	constexpr float kPracticeHeight = static_cast<float>(kWindowHeight);
@@ -111,12 +111,31 @@ bool Tutorial::Update(
 
     // プレイヤー更新
     player.Update(input, map, sound);
+    player.ResolveCircleCollision(kDummyPosition, kDummyRadius);
     player.ClampToArea(kPracticeWidth, kPracticeHeight);
+    if (player.IsAttackActive()) {
+        player.UpdateAttackPosition();
+    }
+
+    const bool hadHitPracticeDummy = hasHitPracticeDummy_;
+    for (int i = 0; i < player.GetMaxBullets(); ++i) {
+        if (!player.IsBulletActive(i)) {
+            continue;
+        }
+        const float radius = player.GetBulletRadius(i);
+        if (collision::IntersectsBoxEllipse(
+            player.GetBulletPosition(i), { radius, radius },
+            kDummyPosition, { kDummyRadius, kDummyRadius })) {
+            player.DeactivateBullet(i);
+            hasHitPracticeDummy_ = true;
+            sound.PlaySE(SE_BOSS_DAMAGE);
+        }
+    }
 
     if (hasHitPracticeDummy_)
     {
-        // 攻撃判定の表示が終わってから次の練習へ移る
-        if (!player.IsAttackActive())
+        // 命中したフレームを描画し、近接攻撃の判定が終わってからQTEへ進む。
+        if (hadHitPracticeDummy && !player.IsAttackActive())
         {
             qte.Start(QTE_BEGINNER);
         }
@@ -141,7 +160,7 @@ bool Tutorial::Update(
         player.GetAttackPosition(),
         attackHalfSize,
         kDummyPosition,
-        kDummyHitRadius))
+        { kDummyRadius, kDummyRadius }))
     {
         player.SetAttackHit();
         hasHitPracticeDummy_ = true;
@@ -172,5 +191,5 @@ void Tutorial::Draw(const Player& player, const QTESystem& qte) const {
 		return;
 	}
 
-	GameSprites::attackMethod.Draw({ 720.0f, 156.0f }, { 640.0f, 256.0f });
+	GameSprites::attackMethod.Draw({ 208.0f, 100.0f }, { 320.0f, 128.0f });
 }

@@ -195,7 +195,7 @@ void Pink::UpdateState(Vector2 playerPosition) {
 	{
 		const float angle = TurnToward(
 			std::atan2(beam_.direction.y, beam_.direction.x),
-			GetPosition(), playerPosition, 0.013f
+			GetPosition(), playerPosition, 0.011f
 		);
 
 		beam_.direction = { std::cos(angle),std::sin(angle) };
@@ -271,14 +271,10 @@ void Pink::DrawAttack(const Camera& camera) {
 
 	switch (state_.current) {
 	case State::Hover:
-		Novice::ScreenPrintf(10, 80, "Boss State : Hover");
-		break;
 	case State::Magma:
-		Novice::ScreenPrintf(10, 80, "Boss State : Magma");
 		break;
 	case State::BeamWarning:
 	{
-		Novice::ScreenPrintf(10, 80, "Boss State ; Beam Warning");
 
 		Vector2 beamStart = GetPosition();
 		Vector2 beamEnd = {
@@ -315,7 +311,6 @@ void Pink::DrawAttack(const Camera& camera) {
 	}
 	case State::Beam:
 	{
-		Novice::ScreenPrintf(10, 80, "Boss State : Beam");
 
 		Vector2 beamStart = GetPosition();
 
@@ -363,24 +358,17 @@ void Pink::DrawAttack(const Camera& camera) {
 		break;
 	}
 	case State::FlameWarning:
-		Novice::ScreenPrintf(10, 80, "Boss State : FlameWarning");
 		DrawFlame(camera, true);
 		break;
 	case State::FlameThrower:
-		Novice::ScreenPrintf(10, 80, "Boss State : FlameThrower");
 		DrawFlame(camera, false);
 		break;
 	case State::LiftObjects:
-		Novice::ScreenPrintf(10, 80, "Boss State : LiftObjects");
-		DrawFloatingObjects(camera);
-		break;
 	case State::ThrowObjects:
-		Novice::ScreenPrintf(10, 80, "Boss State : ThrowObjects");
 		DrawFloatingObjects(camera);
 		break;
 	case State::Strike:
 	{
-		Novice::ScreenPrintf(10, 80, "Boss State : Strike");
 
 		Vector2 screenPosition =
 			camera.WorldToScreen(GetPosition());
@@ -415,9 +403,7 @@ void Pink::DrawAttack(const Camera& camera) {
 
 		break;
 	}
-		break;
 	case State::Stunned:
-		Novice::ScreenPrintf(10, 80, "Boss State : stunned");
 		break;
 	}
 }
@@ -450,7 +436,7 @@ void Pink::DrawBarrier(const Camera& camera) {
 
 	const int baseRadius = GetBarrierBaseRadius();
 
-	for (int i = 0; i < barrier_.hp; i++) {
+	for (int i = 0; i < barrier_.remainingObjects; i++) {
 		const int radius = baseRadius + i * 12;
 
 		Novice::DrawEllipse(
@@ -465,22 +451,16 @@ void Pink::DrawBarrier(const Camera& camera) {
 	}
 
 	for (int i = 0;i < kBarrierObjectCount;++i) {
-		if (!barrier_.objectAlive[i]) {
+		if (barrier_.objectHp[i] <= 0) {
 			continue;
 		}
 		const Vector2 screen =
 			camera.WorldToScreen(GetBarrierObjectPosition(i));
 
 		const float diameter = kBarrierObjectRadius * 2.0f;
-		GameSprites::barrierObject.Draw(screen, { diameter, diameter });
+		const unsigned int color = barrier_.objectHp[i] < kBarrierObjectMaxHp ? 0xFFB0B0FF : WHITE;
+		GameSprites::barrierObject.Draw(screen, { diameter, diameter }, 0.0f, 0, color);
 	}
-
-	Novice::ScreenPrintf(
-		10,
-		100,
-		"Barrier HP : %d",
-		barrier_.hp
-	);
 }
 
 void Pink::DrawFlame(const Camera& camera, bool isWarning) const {
@@ -552,11 +532,11 @@ void Pink::ActivateBarrier() {
 	}
 	barrier_.hasActivated = true;
 	barrier_.isActive = true;
-	barrier_.hp = kBarrierObjectCount;
+	barrier_.remainingObjects = kBarrierObjectCount;
 	barrier_.animationTimer = 0;
 
-	for (bool& alive : barrier_.objectAlive) {
-		alive = true;
+	for (int& hp : barrier_.objectHp) {
+		hp = kBarrierObjectMaxHp;
 	}
 }
 Vector2 Pink::GetBarrierObjectPosition(int index)const {
@@ -583,7 +563,7 @@ bool Pink::TryBreakBarrierObject(
 	for (int i = 0; i < kBarrierObjectCount; ++i)
 	{
 		// 破壊済みのオブジェクトは無視
-		if (!barrier_.objectAlive[i])
+		if (barrier_.objectHp[i] <= 0)
 		{
 			continue;
 		}
@@ -594,14 +574,16 @@ bool Pink::TryBreakBarrierObject(
 			GetBarrierObjectPosition(i),
 			{ kBarrierObjectRadius, kBarrierObjectRadius }))
 		{
-			// オブジェクトを破壊
-			barrier_.objectAlive[i] = false;
+			if (--barrier_.objectHp[i] > 0) {
+				sound.PlaySE(SE_BOSS_DAMAGE);
+				return true;
+			}
 
 			// オブジェクト破壊音
 			sound.PlaySE(SE_OBJECT_BREAK);
 
-			// バリアのHPを減らす
-			if (--barrier_.hp == 0)
+			// 残っているオブジェクト数を減らす
+			if (--barrier_.remainingObjects == 0)
 			{
 				ChangeState(State::Stunned);
 
@@ -830,7 +812,7 @@ void Pink::ResolveBarrierCollision(Player& player) const
 	for (int i = 0; i < kBarrierObjectCount; i++)
 	{
 		// 破壊済みのオブジェクトは無視
-		if (!barrier_.objectAlive[i])
+		if (barrier_.objectHp[i] <= 0)
 		{
 			continue;
 		}
