@@ -225,7 +225,15 @@ namespace GameSprites {
 			&greenEntrance, &greenEntranceCleared, &gameOverRetry, &gameOverTitle,
 			&bossClear, &gameClearRetry, &gameClearTitle, &pauseMenu,
 			&attackAIcon, &attackBIcon, &heartFull, &heartEmpty,
-			&bossHpFrame, &bossHpPink, &bossHpGreen, &bossHpBlue
+			// 攻撃アイコン
+			& attackAIcon,& attackBIcon,
+			& attackKIcon,& attackLIcon,
+			
+			// プレイヤーのHP
+			& heartFull,& heartEmpty,
+			
+			// ボスのHPゲージ
+			& bossHpFrame,& bossHpPink,& bossHpGreen,& bossHpBlue,
 
 		};
 
