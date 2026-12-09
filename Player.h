@@ -67,7 +67,7 @@ public:
 
 	void Draw(const Camera& camera) const;
 	void DrawHp() const;
-
+	void DrawUI() const;
 private:
 
 	enum State
@@ -125,6 +125,7 @@ private:
 
 	// プレイヤー本体描画
 	void DrawPlayer(Vector2 screenPosition) const;
-
+	// 近接攻撃エフェクト描画
+	void DrawAttackEffect(const Camera& camera) const;
 
 };

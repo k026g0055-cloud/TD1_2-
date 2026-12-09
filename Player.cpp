@@ -213,8 +213,8 @@ void Player::ClampToArea(float areaWidth, float areaHeight)
 
 void Player::Draw(const Camera& camera) const
 {
-	// ワールド座標からスクリーン座標へ
-	Vector2 screenPosition = camera.WorldToScreen(position_);
+	Vector2 screenPosition =
+		camera.WorldToScreen(position_);
 
 	// プレイヤー描画
 	if (!isInvincible_ ||
@@ -223,12 +223,10 @@ void Player::Draw(const Camera& camera) const
 		DrawPlayer(screenPosition);
 	}
 
-	// ここから下は今までの処理
-	if (isAttackActive)
-	{
-		// 既存の攻撃判定描画
-	}
+	// 近接攻撃エフェクト
+	DrawAttackEffect(camera);
 
+	// 弾の描画
 	DrawBullets(camera);
 }
 
@@ -731,4 +729,63 @@ void Player::DrawHp() const
 			);
 		}
 	}
+}
+
+void Player::DrawAttackEffect(const Camera& camera) const
+{
+	// 近接攻撃中以外は描画しない
+	if (state_ != ATTACK_A)
+	{
+		return;
+	}
+
+	// 攻撃の経過フレーム
+	int elapsed = attackTimer_.GetElapsed();
+
+	// エフェクトの表示期間
+	if (elapsed < 3 || elapsed >= 11)
+	{
+		return;
+	}
+
+	// アニメーション番号
+	int frame = (elapsed - 3) / 2;
+
+	// スクリーン座標に変換
+	Vector2 screenPosition =
+		camera.WorldToScreen(attackPosition);
+
+	// プレイヤーの向きから回転角度を求める
+	float angle = atan2f(direction_.y, direction_.x);
+
+	// エフェクトの描画
+	GameSprites::attackEffect[frame].Draw(
+		screenPosition,
+		attackSize,
+		angle
+	);
+}
+
+void Player::DrawUI() const
+{
+	// アイコンの表示サイズ
+	const Vector2 iconSize = { 80.0f, 80.0f };
+
+	// A攻撃の中心座標
+	const Vector2 attackAPosition = { 1100.0f, 640.0f };
+
+	// B攻撃の中心座標
+	const Vector2 attackBPosition = { 1200.0f, 640.0f };
+
+	// A攻撃アイコン
+	GameSprites::attackAIcon.Draw(
+		attackAPosition,
+		iconSize
+	);
+
+	// B攻撃アイコン
+	GameSprites::attackBIcon.Draw(
+		attackBPosition,
+		iconSize
+	);
 }

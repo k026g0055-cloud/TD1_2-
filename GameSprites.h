@@ -68,7 +68,7 @@ namespace GameSprites {
 	inline Sprite bambooSpikeFinish{ "./Resources/Images/banbooFinish.png", 64, 64 };
 	inline Sprite bindingRootsFinish{ "./Resources/Images/rootFinish.png", 64, 64 };
 	inline Sprite enemyBullet{ "./Resources/Images/enemyBullett.png", 32, 32 };
-	inline Sprite playerIdle{ "./Resources/Images/player.png", 48, 48 };
+	inline Sprite playerIdle{ "./Resources/Images/player_front1.png", 96, 96 };
 	inline Sprite playerBullet{ "./Resources/Images/hadoukent.png", 32, 32 };
 	inline Sprite practiceDummy{ "./Resources/Images/kakasi.png", 64, 64 };
 	inline Sprite tutorialCompletion{ "./Resources/Images/tutorialCompletion.png", 320, 180 };
@@ -82,6 +82,15 @@ namespace GameSprites {
 	inline Sprite keyJ{ "./Resources/Images/keyboard_J.png", 32, 32 };
 	inline Sprite keyK{ "./Resources/Images/keyboard_K.png", 32, 32 };
 	inline Sprite keyL{ "./Resources/Images/keyboard_L.png", 32, 32 };
+
+	// 攻撃アイコン
+	inline Sprite attackAIcon{
+		"./Resources/Images/attackAIcon.png", 128, 128
+	};
+
+	inline Sprite attackBIcon{
+		"./Resources/Images/attackBIcon.png", 128, 128
+	};
 
 	// プレイヤーのHPアイコン
 	inline Sprite heartFull{
@@ -167,6 +176,15 @@ namespace GameSprites {
 		{ "./Resources/Images/WatorTtornado4.png", 32, 160 }
 	};
 
+	// 近接攻撃エフェクト
+	inline Sprite attackEffect[4] = {
+		{ "./Resources/Images/attackEffect1.png", 128, 128 },
+		{ "./Resources/Images/attackEffect2.png", 128, 128 },
+		{ "./Resources/Images/attackEffect3.png", 128, 128 },
+		{ "./Resources/Images/attackEffect4.png", 128, 128 }
+	};
+
+
 	inline void Load() {
 		Sprite* sprites[] = {
 			&rock, &fire, &flyMagma, &landingMagma, &barrierObject,
@@ -177,7 +195,8 @@ namespace GameSprites {
 			&keyI, &keyJ, &keyK, &keyL,
 			&playMap, &pinkEntrance, &pinkEntranceCleared, &blueEntrance, &blueEntranceCleared,
 			&greenEntrance, &greenEntranceCleared, &gameOverRetry, &gameOverTitle,
-			&gameClearRetry, &gameClearTitle, &pauseMenu,& bossHpFrame,& bossHpPink,& bossHpGreen,& bossHpBlue
+			&gameClearRetry, &gameClearTitle, &pauseMenu,& bossHpFrame,& bossHpPink,& bossHpGreen,& bossHpBlue,& heartFull,& heartEmpty,& attackAIcon,& attackBIcon
+
 		};
 
 		for (Sprite* sprite : sprites) {
@@ -185,6 +204,10 @@ namespace GameSprites {
 		}
 
 		for (Sprite& frame : waterTornado) {
+			frame.texture = Novice::LoadTexture(frame.path);
+		}
+		for (Sprite& frame : attackEffect)
+		{
 			frame.texture = Novice::LoadTexture(frame.path);
 		}
 

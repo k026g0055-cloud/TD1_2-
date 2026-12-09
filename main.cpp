@@ -251,28 +251,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		}
 		case PLAY:
 		{
-			//デバック用
-			if (input.IsButtonTrigger(XINPUT_GAMEPAD_RIGHT_THUMB) ||
-				input.IsKeyTrigger(DIK_1))
-			{
-				currentBoss = BossType::Test;
-				currentSceen = BOSS;
-				break;
-			}
 
-			Novice::ScreenPrintf(10, 10, "play");
 			player.Update(input, map, sound);
 			Vector2 PlayerPosition = player.GetPosition();
 
 			int playerTileX = static_cast<int>(PlayerPosition.x) / kTileSize;
 			int playerTileY = static_cast<int>(PlayerPosition.y) / kTileSize;
-
-			Novice::ScreenPrintf(
-				10, 50,
-				"Tile X:%d Y:%d",
-				playerTileX, playerTileY
-			);
-
 
 			if (!isPinkDefeated && map.IsAtPinkEntrance(PlayerPosition)) {
 				startBossBattle(BossType::Pink);
@@ -292,7 +276,14 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			player.Debug();
 			map.DrawPlay(camera, isPinkDefeated, isBlueDefeated, isGreenDefeated);
 			player.Draw(camera);
-			player.DrawHp(); 
+			player.DrawHp();
+
+			// QTE中は攻撃アイコンを表示しない
+			if (!qte.IsPlaying())
+			{
+				player.DrawUI();
+			}
+
 
 			break;
 		}
@@ -302,9 +293,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			switch (currentBoss) {
 			case BossType::Test:
 			{
-				Novice::ScreenPrintf(10, 10, "boss");
-
-				qte.Debug();
 
 				bool qteStarted = false;
 
@@ -359,16 +347,11 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				player.Draw(camera);
 				player.DrawHp();
 
-				// 操作説明
-				Novice::ScreenPrintf(
-					10, 200,
-					"DPAD LEFT : BEGINNER"
-				);
-
-				Novice::ScreenPrintf(
-					10, 220,
-					"DPAD RIGHT : ADVANCED"
-				);
+				// QTE中は攻撃アイコンを表示しない
+				if (!qte.IsPlaying())
+				{
+					player.DrawUI();
+				}
 
 				// QTEは一番手前に描画
 				qte.Draw();
@@ -596,15 +579,14 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				pink.Draw(camera);
 				player.Draw(camera);
 				player.DrawHp();
+
+				// QTE中は攻撃アイコンを表示しない
+				if (!qte.IsPlaying())
+				{
+					player.DrawUI();
+				}
 				pink.DrawHpGauge(GameSprites::bossHpPink);
 				qte.Draw();
-
-
-				// デバッグ表示
-				Novice::ScreenPrintf(10, 10, "PINK");
-				Novice::ScreenPrintf(
-					10, 120, "HP : %d", player.GetHp()
-				);
 
 				if (player.GetHp() <= 0)
 				{
@@ -625,14 +607,20 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 			case BossType::Green:
 			{
-				// プレイヤー更新
-				if (qte.IsPlaying()) {
-					qte.Update(input);
-					if (qte.IsSuccess() || qte.IsFailed()) {
-						green.TakeDamage(qte.GetDamage());
+				if (qte.IsPlaying())
+				{
+					qte.Update(input, sound);
+
+					if (qte.IsSuccess() || qte.IsFailed())
+					{
+						if (qte.GetDamage() > 0)
+						{
+							green.TakeDamage(qte.GetDamage());
+							sound.PlaySE(SE_CRITICAL_HIT);
+						}
+
 						qte.Reset();
 					}
-
 				}
 				else
 				{
@@ -665,8 +653,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 					const bool bulletHit = green.CheckBulletHit(player.GetPosition(), playerSize);
 					if (greenHit || bulletHit) {
-						player.TakeDamage(1);
+						player.TakeDamage(1,sound);
 					}
+
+
+					// 攻撃前の植物の状態を保存
+					const bool wasPlantActive = green.IsPlantActive();
 
 					//==============================
 					// プレイヤーのA攻撃
@@ -683,28 +675,84 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 						};
 
 						const Vector2 attackPosition = player.GetAttackPosition();
-						if (green.TryBreakPlant(attackPosition, halfSize) ||
-							green.TryHitBody(attackPosition, halfSize, player.GetAttackDamage()))
-						{
-							sound.PlaySE(SE_BOSS_DAMAGE);
 
+						// 植物への攻撃
+						if (green.TryBreakPlant(
+							attackPosition, halfSize, sound))
+						{
 							player.SetAttackHit();
 						}
+						// ボス本体への攻撃
+						else if (!green.IsPlantActive() &&
+							green.TryHitBody(
+								attackPosition,
+								halfSize,
+								player.GetAttackDamage()))
+						{
+							sound.PlaySE(SE_BOSS_DAMAGE);
+							player.SetAttackHit();
+						}
+
 					}
 
 					// B攻撃も召喚植物のHPを1減らし、命中した弾は消す。
-					for (int i = 0; green.IsPlantActive() && i < player.GetMaxBullets(); ++i) {
-						if (!player.IsBulletActive(i)) {
+				// B攻撃の当たり判定
+					for (int i = 0; i < player.GetMaxBullets(); i++)
+					{
+						// 使用していない弾は無視
+						if (!player.IsBulletActive(i))
+						{
 							continue;
 						}
 
-						const float radius = player.GetBulletRadius(i);
-						if (green.TryBreakPlant(player.GetBulletPosition(i), { radius, radius })) {
+						const Vector2 bulletPosition =
+							player.GetBulletPosition(i);
+
+						const float radius =
+							player.GetBulletRadius(i);
+
+						// 召喚植物への攻撃
+						if (green.TryBreakPlant(
+							bulletPosition,
+							{ radius, radius },
+							sound))
+						{
+							player.DeactivateBullet(i);
+						}
+						// ボス本体への攻撃
+						else if (green.IsBulletHit(
+							bulletPosition,
+							radius))
+						{
+							// 植物が存在しない場合のみダメージ
+							if (!green.IsPlantActive())
+							{
+								green.TakeDamage(
+									player.GetBulletDamage(i)
+								);
+
+								sound.PlaySE(SE_BOSS_DAMAGE);
+							}
+
+							// 命中した弾を消す
 							player.DeactivateBullet(i);
 						}
 					}
 
-					if (player.GetHp() > 0 && !green.IsDefeated() && green.FinishDashGimmick(greenHit)) {
+					// 植物をすべて破壊したか
+					const bool isPlantBroken =
+						wasPlantActive && !green.IsPlantActive();
+
+					// ダッシュギミックに成功したか
+					const bool isDashSuccess =
+						green.FinishDashGimmick(greenHit);
+
+					// QTE開始
+					if (player.GetHp() > 0 &&
+						!green.IsDefeated() &&
+						(isPlantBroken || isDashSuccess))
+					{
+						sound.PlaySE(SE_BREAK);
 						qte.Start(selectedMode);
 					}
 				}
@@ -714,28 +762,18 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				camera.Update(player.GetPosition());
 
 				// 描画処理
-				// 描画処理
-				map.DebugBoss(camera);
 				green.Draw(camera);
 				player.Draw(camera);
 				player.DrawHp();
+
+				// QTE中は攻撃アイコンを表示しない
+				if (!qte.IsPlaying())
+				{
+					player.DrawUI();
+				}
 				green.DrawHpGauge(GameSprites::bossHpGreen);
 				qte.Draw();
 
-				if (player.GetHp() <= 0)
-				{
-					qte.Reset();
-					retrySelected = true;
-					currentSceen = GAME_OVER;
-				}
-				else if (green.IsDefeated())
-				{
-					Novice::ScreenPrintf(
-						10, 180, "BREAK!!"
-					);
-				}
-
-				Novice::ScreenPrintf(10, 10, "GREEN");
 
 				if (player.GetHp() <= 0) {
 					retrySelected = true;
@@ -983,11 +1021,15 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				//==============================
 				// 描画処理
 				//==============================
-				map.DebugBoss(camera);
 				blue_boss.Draw(camera);
 				player.Draw(camera);
 				player.DrawHp();
 
+				// QTE中は攻撃アイコンを表示しない
+				if (!qte.IsPlaying())
+				{
+					player.DrawUI();
+				}
 				// ボスのHPゲージ
 				blue_boss.DrawHpGauge(GameSprites::bossHpBlue);
 
@@ -999,6 +1041,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				//==============================
 				if (player.GetHp() <= 0)
 				{
+					retrySelected = true;
 					qte.Reset();
 					currentSceen = GAME_OVER;
 				}
@@ -1040,7 +1083,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				break;
 
 			case BossType::Blue:
-				map.DebugBoss(camera);
 				break;
 
 			case BossType::Green:
@@ -1055,11 +1097,11 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			player.Draw(camera);
 			player.DrawHp();
 
-			// 撃破メッセージ
-			Novice::ScreenPrintf(
-				550, 300,
-				"BOSS DEFEATED!!"
-			);
+			// QTE中は攻撃アイコンを表示しない
+			if (!qte.IsPlaying())
+			{
+				player.DrawUI();
+			}
 
 			// 撃破演出の終了
 			if (!sound.IsBGMPlaying())
@@ -1115,7 +1157,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			const int y = kCursorY[pauseSelection];
 			Novice::DrawTriangle(x, y - 10, x + 16, y, x, y + 10, WHITE, kFillModeSolid);
 			Novice::DrawBox(850, isFullScreen ? 496 : 622, 16, 16, 0.0f, WHITE, kFillModeSolid);
-			Novice::ScreenPrintf(425, 680, "SPACE / A: Select    ESC / BACK: Resume");
 
 			break;
 		}
