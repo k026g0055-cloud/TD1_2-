@@ -60,7 +60,6 @@ public:
     // QTE描画
     void Draw() const;
 
-    void Debug();
     void DrawXboxButtons() const;
 
     // 初期状態に戻す
@@ -150,8 +149,4 @@ private:
     // スティック入力取得
     QTECommand GetStickInput(
         const InputManager& input);
-
-    // コマンド名取得
-    const char* GetCommandText(
-        QTECommand command) const;
 };
