@@ -21,12 +21,16 @@ public:
     void Debug(const Camera& camera)const;
     void DebugBoss(const Camera& camera)const;
     void DrawPinkBoss(const Camera& camera) const;
+    void DrawBlueBoss(const Camera& camera) const;
+    void DrawGreenBoss(const Camera& camera) const;
 
     // 指定したマスが壁かどうか
     bool IsWall(int x, int y) const;
 
     // ワールド座標が壁の中かどうか
     bool IsWallAt(float worldX, float worldY) const;
+
+    static Vector2 GetPlaySpawnPosition();
 
     // マップのサイズを取得
     static int GetWidth();
@@ -47,4 +51,6 @@ private:
     int floorTexture_ = -1;
     int wallTexture_ = -1;
     int pinkMapTexture_ = -1;
+    int blueMapTexture_ = -1;
+    int greenMapTexture_ = -1;
 };

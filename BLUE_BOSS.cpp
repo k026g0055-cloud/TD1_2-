@@ -629,6 +629,8 @@ void Blue_Boss::Draw(const Camera& camera)
 	// 共通の本体・全方位弾・ワープ演出
 	Boss::Draw(camera);
 
+	DrawWaterCage(camera);
+
 	// 水の檻の弾
 	for (int i = 0; i < kMaxCageBullets; i++)
 	{
@@ -654,10 +656,6 @@ void Blue_Boss::Draw(const Camera& camera)
 
 	// 竜巻攻撃描画
 	Draw_UpdateSpecialAttack_2(camera);
-
-	// 水の檻描画
-	DrawWaterCage(camera);
-
 
 	// デバッグ表示
 	Novice::ScreenPrintf(
@@ -915,33 +913,13 @@ void Blue_Boss::DrawWaterCage(
 		return;
 	}
 
-	Vector2 screenPosition =
-		camera.WorldToScreen(waterCage_.position);
-
-	unsigned int color =
-		0x00AAFF00u |
-		static_cast<unsigned int>(waterCage_.alpha);
-
-	// 水の檻の内部
-	Novice::DrawEllipse(
-		static_cast<int>(screenPosition.x),
-		static_cast<int>(screenPosition.y),
-		static_cast<int>(waterCage_.radius),
-		static_cast<int>(waterCage_.radius),
-		0.0f,
-		0x00AAFF30,
-		kFillModeSolid
-	);
-
-	// 水の檻の外枠
-	Novice::DrawEllipse(
-		static_cast<int>(screenPosition.x),
-		static_cast<int>(screenPosition.y),
-		static_cast<int>(waterCage_.radius),
-		static_cast<int>(waterCage_.radius),
-		0.0f,
-		color,
-		kFillModeWireFrame
+	const Vector2 screen = camera.WorldToScreen(waterCage_.position);
+	const float diameter = waterCage_.radius * 2.0f;
+	constexpr float kGroundAnchorOffset = (88.0f - 64.0f) / 128.0f;
+	const unsigned int color = 0xFFFFFF00u | static_cast<unsigned int>(waterCage_.alpha);
+	GameSprites::waterCage.Draw(
+		{ screen.x, screen.y - diameter * kGroundAnchorOffset },
+		{ diameter, diameter }, 0.0f, 0, color
 	);
 
 	// 周囲の敵の描画
