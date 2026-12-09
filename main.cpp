@@ -255,9 +255,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			player.Update(input, map, sound);
 			Vector2 PlayerPosition = player.GetPosition();
 
-			int playerTileX = static_cast<int>(PlayerPosition.x) / kTileSize;
-			int playerTileY = static_cast<int>(PlayerPosition.y) / kTileSize;
-
 			if (!isPinkDefeated && map.IsAtPinkEntrance(PlayerPosition)) {
 				startBossBattle(BossType::Pink);
 				break;
