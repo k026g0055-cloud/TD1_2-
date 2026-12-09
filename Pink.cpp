@@ -195,7 +195,7 @@ void Pink::UpdateState(Vector2 playerPosition) {
 	{
 		const float angle = TurnToward(
 			std::atan2(beam_.direction.y, beam_.direction.x),
-			GetPosition(), playerPosition, 0.013f
+			GetPosition(), playerPosition, 0.011f
 		);
 
 		beam_.direction = { std::cos(angle),std::sin(angle) };

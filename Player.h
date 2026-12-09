@@ -38,7 +38,6 @@ public:
 	void ClampToArea(float areaWidth, float areaHeight);
 	Vector2 GetPosition() const;
 	void SetPosition(Vector2 position);
-	void Debug();
 	void UpdateAttackPosition();
 	void UpdateBullets();
 	void DrawBullets(const Camera& camera)const;

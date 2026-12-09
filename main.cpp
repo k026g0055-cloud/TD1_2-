@@ -219,10 +219,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		}
 
 
-		if (currentSceen != GAME_OVER && currentSceen != GAME_CLEAR && currentSceen != MENU) {
-			input.DrawDebug();
-		}
-
 		switch (currentSceen)
 		{
 		case TITLE:
@@ -270,7 +266,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			}
 			camera.Update(player.GetPosition());
 
-			player.Debug();
 			map.DrawPlay(camera, isPinkDefeated, isBlueDefeated, isGreenDefeated);
 			player.Draw(camera);
 			player.DrawHp();
