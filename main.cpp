@@ -53,7 +53,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	const auto setFullScreen = [&](bool enabled) {
 		isFullScreen = enabled;
 		Novice::SetWindowMode(enabled ? kFullscreen : kWindowed);
-	};
+		};
 
 	srand(static_cast<unsigned int>(time(nullptr)));
 
@@ -161,7 +161,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		camera.Initialize(static_cast<float>(Map::GetWidth()), static_cast<float>(Map::GetHeight()));
 		camera.Update(spawn);
 		currentSceen = PLAY;
-	};
+		};
 
 	const auto startNewGame = [&]() {
 		isPinkDefeated = false;
@@ -169,7 +169,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		isGreenDefeated = false;
 		player.Initialize();
 		returnToPlay();
-	};
+		};
 
 	// ボス撃破演出の開始
 	const auto startBossDefeated = [&]()
@@ -241,7 +241,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			{
 				selectedMode = title.GetMode();
 				startNewGame();
-			} else if (title.isExit())
+			}
+			else if (title.isExit())
 			{
 				isRunning = false;
 			}
@@ -613,8 +614,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 						qte.Reset();
 					}
 
-						qte.Reset();
-					}
+
 				}
 				else
 				{
@@ -669,8 +669,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 						};
 
 						const Vector2 attackPosition = player.GetAttackPosition();
-						if (green.TryBreakPlant(attackPosition, halfSize, sound) ||
-							green.TryHitBody(attackPosition, halfSize, player.GetAttackDamage()))
+						// 植物への攻撃
+						if (green.TryBreakPlant(attackPosition, halfSize, sound))
 						{
 							player.SetAttackHit();
 						}
@@ -744,7 +744,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				if (player.GetHp() <= 0) {
 					retrySelected = true;
 					currentSceen = GAME_OVER;
-				} else if (green.IsDefeated()) {
+				}
+				else if (green.IsDefeated()) {
 					isGreenDefeated = true;
 					startBossDefeated();
 				}
@@ -1072,7 +1073,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				if (isPinkDefeated && isGreenDefeated && isBlueDefeated) {
 					clearRetrySelected = false;
 					currentSceen = GAME_CLEAR;
-				} else {
+				}
+				else {
 					returnToPlay();
 				}
 			}
@@ -1088,8 +1090,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			if (input.IsKeyTrigger(DIK_UP) || input.IsKeyTrigger(DIK_W) ||
 				input.IsButtonTrigger(XINPUT_GAMEPAD_DPAD_UP)) {
 				pauseSelection = (pauseSelection + PauseMenuItemCount - 1) % PauseMenuItemCount;
-			} else if (input.IsKeyTrigger(DIK_DOWN) || input.IsKeyTrigger(DIK_S) ||
-				input.IsButtonTrigger(XINPUT_GAMEPAD_DPAD_DOWN)) {
+			}
+			else if (input.IsKeyTrigger(DIK_DOWN) || input.IsKeyTrigger(DIK_S) ||
+			 input.IsButtonTrigger(XINPUT_GAMEPAD_DPAD_DOWN)) {
 				pauseSelection = (pauseSelection + 1) % PauseMenuItemCount;
 			}
 
@@ -1124,8 +1127,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			if (input.IsKeyTrigger(DIK_UP) || input.IsKeyTrigger(DIK_W) ||
 				input.IsButtonTrigger(XINPUT_GAMEPAD_DPAD_UP)) {
 				clearRetrySelected = true;
-			} else if (input.IsKeyTrigger(DIK_DOWN) || input.IsKeyTrigger(DIK_S) ||
-				input.IsButtonTrigger(XINPUT_GAMEPAD_DPAD_DOWN)) {
+			}
+			else if (input.IsKeyTrigger(DIK_DOWN) || input.IsKeyTrigger(DIK_S) ||
+			 input.IsButtonTrigger(XINPUT_GAMEPAD_DPAD_DOWN)) {
 				clearRetrySelected = false;
 			}
 
@@ -1144,7 +1148,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 						x, destY + height, x + width, destY + height,
 						x, srcY, width, height, background.texture, WHITE
 					);
-				};
+					};
 				drawStrip(kButtonX, kRetryY, kTitleY, 432, 92);
 				drawStrip(kButtonX, kTitleY, kRetryY, 432, 92);
 
@@ -1157,7 +1161,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			if (input.IsKeyTrigger(DIK_SPACE) || input.IsButtonTrigger(XINPUT_GAMEPAD_A)) {
 				if (clearRetrySelected) {
 					startNewGame();
-				} else {
+				}
+				else {
 					title.Initialize();
 					currentSceen = TITLE;
 				}
