@@ -486,14 +486,16 @@ void QTESystem::Draw() const
 	Novice::DrawBox(290, 150, 700, 350, 0.0f, 0x101A2A80, kFillModeSolid);
 	GameSprites::qtePanel.Draw({ 640.0f, 325.0f }, { 700.0f, 350.0f });
 
-	if (state_ != QTE_PLAYING)
+	if (state_ == QTE_FAILED)
 	{
-		const unsigned int resultColor = state_ == QTE_SUCCESS ? 0x33AA66FF : 0xCC4444FF;
-		Novice::DrawBox(290, 150, 700, 350, 0.0f, resultColor, kFillModeWireFrame);
+		Novice::DrawBox(290, 150, 700, 350, 0.0f, 0xCC4444FF, kFillModeWireFrame);
 		return;
 	}
 
-	int commandCount = commandCounts_[currentSet_];
+	const bool isComplete = state_ == QTE_SUCCESS;
+	const int displaySet = isComplete ? kMaxSets - 1 : currentSet_;
+	const int commandCount = commandCounts_[displaySet];
+	const int completedCommands = isComplete ? commandCount : currentCommand_;
 	int boxWidth = 80;
 	int boxHeight = 80;
 	int gap = 16;
@@ -506,7 +508,7 @@ void QTESystem::Draw() const
 
 	// コマンド表示
 	for (int i = 0;
-		i < commandCounts_[currentSet_];
+		i < commandCount;
 		i++)
 	{
 		int x = startX + i * (boxWidth + gap);
@@ -514,11 +516,11 @@ void QTESystem::Draw() const
 
 		unsigned int color = 0x555555FF;
 
-		if (i < currentCommand_)
+		if (i < completedCommands)
 		{
 			color = 0x33AA66FF;
 		}
-		else if (i == currentCommand_)
+		else if (i == completedCommands)
 		{
 			color = 0x4488FFFF;
 		}
@@ -529,7 +531,7 @@ void QTESystem::Draw() const
 			kFillModeSolid
 		);
 
-		QTECommand command = commands_[currentSet_][i];
+		QTECommand command = commands_[displaySet][i];
 
 		if (mode_ == QTE_ADVANCED)
 		{
@@ -548,6 +550,12 @@ void QTESystem::Draw() const
 				{ 56.0f, 56.0f }
 			);
 		}
+	}
+
+	if (isComplete)
+	{
+		Novice::DrawBox(290, 150, 700, 350, 0.0f, 0x33AA66FF, kFillModeWireFrame);
+		return;
 	}
 
 	// 制限時間ゲージ
