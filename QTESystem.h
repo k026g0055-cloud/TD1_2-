@@ -115,9 +115,9 @@ private:
     //コマンド猶予フレーム//
     int commandTimer_;
     //初心者
-    const int kCommandBeginnerTimeLimit = 30;
+    const int kCommandBeginnerTimeLimit = 42;
     //上級者
-    const int kCommandAdvancedTimeLimit = 12;
+    const int kCommandAdvancedTimeLimit = 24;
 
     // Xboxボタンの表示設定
     const float buttonCenterX_ = 1100.0f;

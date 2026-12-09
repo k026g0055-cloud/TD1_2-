@@ -241,25 +241,26 @@ QTECommand QTESystem::GetStickInput(
 
 		// 斜め方向
 		if (x > 0.0f && y > 0.0f &&
-			x > y * 0.5f && y > x * 0.5f)
+			x > y * 0.3f && y > x * 0.3f)
 		{
 			direction = CMD_DOWN_RIGHT;
 		}
 		else if (x < 0.0f && y > 0.0f &&
-		 -x > y * 0.5f && y > -x * 0.5f)
+			-x > y * 0.3f && y > -x * 0.3f)
 		{
 			direction = CMD_DOWN_LEFT;
 		}
 		else if (x > 0.0f && y < 0.0f &&
-		 x > -y * 0.5f && -y > x * 0.5f)
+			x > -y * 0.3f && -y > x * 0.3f)
 		{
 			direction = CMD_UP_RIGHT;
 		}
 		else if (x < 0.0f && y < 0.0f &&
-		 -x > -y * 0.5f && -y > -x * 0.5f)
+			-x > -y * 0.3f && -y > -x * 0.3f)
 		{
 			direction = CMD_UP_LEFT;
 		}
+
 		else if (x > 0.0f && x >= y && x >= -y)
 		{
 			direction = CMD_RIGHT;

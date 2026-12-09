@@ -38,7 +38,6 @@ public:
 	void ClampToArea(float areaWidth, float areaHeight);
 	Vector2 GetPosition() const;
 	void SetPosition(Vector2 position);
-	void Draw(const Camera& camera) const;
 	void Debug();
 	void UpdateAttackPosition();
 	void UpdateBullets();
@@ -66,7 +65,8 @@ public:
 	float radius
 	);
 
-
+	void Draw(const Camera& camera) const;
+	void DrawHp() const;
 
 private:
 
@@ -92,7 +92,9 @@ private:
 	Vector2 attackPosition = {};
 	Vector2 attackSize = {};
 
-	int hp_ = 5;
+	// HP管理
+	static const int kMaxHp = 6;
+	int hp_ = kMaxHp;
 
 	// 無敵時間管理
 	GameTimer invincibleTimer_;

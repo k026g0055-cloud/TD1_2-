@@ -5,6 +5,11 @@
 
 class Camera;
 
+namespace GameSprites
+{
+	struct Sprite;
+}
+
 class Boss
 {
 public:
@@ -29,7 +34,11 @@ public:
 	int GetHp() const;
 	int GetMaxHp() const;
 	bool IsDead() const;
-	void DrawHpGauge() const;
+
+	void DrawHpGauge(
+	const GameSprites::Sprite& gaugeSprite
+	) const;
+
 	// 近接攻撃の当たり判定
 	bool IsMeleeHit(
 		Vector2 attackPosition,
