@@ -30,6 +30,8 @@ public:
     // ワールド座標が壁の中かどうか
     bool IsWallAt(float worldX, float worldY) const;
 
+    static Vector2 GetPlaySpawnPosition();
+
     // マップのサイズを取得
     static int GetWidth();
     static int GetHeight();

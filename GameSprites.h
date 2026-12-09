@@ -47,6 +47,7 @@ namespace GameSprites {
 	inline Sprite greenEntrance{ "./Resources/Images/Greenentrance.png", 128, 128 };
 	inline Sprite greenEntranceCleared{ "./Resources/Images/GreenClearAfter.png", 128, 128 };
 	inline Sprite pauseMenu{ "./Resources/Images/menu.png", 1280, 720 };
+	inline Sprite bossClear{ "./Resources/Images/-0011.png", 1280, 720 };
 	inline Sprite gameClearRetry{ "./Resources/Images/GameClear_Retry.png", 1280, 720 };
 	inline Sprite gameClearTitle{ "./Resources/Images/GameClear_Title.png", 1280, 720 };
 	inline Sprite gameOverRetry{ "./Resources/Images/GameOver_RETRY.png", 1280, 720 };
@@ -63,6 +64,7 @@ namespace GameSprites {
 	inline Sprite tornado{ "./Resources/Images/tornado.png", 64, 64, 2 };
 	inline Sprite foam{ "./Resources/Images/foam.png", 128, 128, 3 };
 	inline Sprite foamExplosion{ "./Resources/Images/foamexplosion.png", 128, 128, 5 };
+	inline Sprite waterCage{ "./Resources/Images/waterCage.png", 128, 128 };
 	inline Sprite bambooSpike{ "./Resources/Images/bamboo.png", 64, 64, 6 };
 	inline Sprite bindingRoots{ "./Resources/Images/root.png", 64, 64, 6 };
 	inline Sprite bambooSpikeFinish{ "./Resources/Images/banbooFinish.png", 64, 64 };
@@ -189,14 +191,13 @@ namespace GameSprites {
 		Sprite* sprites[] = {
 			&rock, &fire, &flyMagma, &landingMagma, &barrierObject,
 			&mandragora, &mandragoraRight, &mandragoraBehind,
-			&windBullet, &windBlade, &tornado, &foam, &foamExplosion, &bambooSpike, &bindingRoots,
+			&windBullet, &windBlade, &tornado, &foam, &foamExplosion, &waterCage, &bambooSpike, &bindingRoots,
 			&bambooSpikeFinish, &bindingRootsFinish, &enemyBullet, &playerIdle, &playerBullet,
 			&practiceDummy, &tutorialCompletion, &qtePanel, &commandArrow, &buttonA, &buttonB, &buttonX, &buttonY,
 			&keyI, &keyJ, &keyK, &keyL,
 			&playMap, &pinkEntrance, &pinkEntranceCleared, &blueEntrance, &blueEntranceCleared,
 			&greenEntrance, &greenEntranceCleared, &gameOverRetry, &gameOverTitle,
-			&gameClearRetry, &gameClearTitle, &pauseMenu,& bossHpFrame,& bossHpPink,& bossHpGreen,& bossHpBlue,& heartFull,& heartEmpty,& attackAIcon,& attackBIcon
-
+			&bossClear, &gameClearRetry, &gameClearTitle, &pauseMenu
 		};
 
 		for (Sprite* sprite : sprites) {

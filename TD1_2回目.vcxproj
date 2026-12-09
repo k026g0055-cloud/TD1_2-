@@ -250,7 +250,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <Target Name="CopyGameResources" AfterTargets="Build">
     <ItemGroup>
-      <GameResource Include="$(ProjectDir)Resources\**\*.png" />
+      <GameResource Include="$(ProjectDir)Resources\**\*.png;$(ProjectDir)Resources\**\*.mp3" />
     </ItemGroup>
     <Copy SourceFiles="@(GameResource)" DestinationFiles="@(GameResource->'$(OutDir)Resources\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
   </Target>

@@ -154,24 +154,22 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			currentSceen = BOSS;
 		};
 
+	const auto returnToPlay = [&]() {
+		qte.Reset();
+		const Vector2 spawn = Map::GetPlaySpawnPosition();
+		player.SetPosition(spawn);
+		camera.Initialize(static_cast<float>(Map::GetWidth()), static_cast<float>(Map::GetHeight()));
+		camera.Update(spawn);
+		currentSceen = PLAY;
+	};
+
 	const auto startNewGame = [&]() {
 		isPinkDefeated = false;
 		isBlueDefeated = false;
 		isGreenDefeated = false;
 		player.Initialize();
-		qte.Reset();
-		camera.Initialize(static_cast<float>(Map::GetWidth()), static_cast<float>(Map::GetHeight()));
-		currentSceen = PLAY;
+		returnToPlay();
 	};
-
-	const auto returnToPlay = [&]() {
-		qte.Reset();
-		const float mapWidth = static_cast<float>(Map::GetWidth());
-		const float mapHeight = static_cast<float>(Map::GetHeight());
-		player.SetPosition({ mapWidth * 0.5f, mapHeight * 0.5f });
-		camera.Initialize(mapWidth, mapHeight);
-		currentSceen = PLAY;
-		};
 
 	// ボス撃破演出の開始
 	const auto startBossDefeated = [&]()
@@ -1063,9 +1061,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				break;
 			}
 
-			player.Draw(camera);
-			Novice::ScreenPrintf(530, 300, "BOSS DEFEATED");
-			Novice::ScreenPrintf(510, 345, "SPACE / A: Continue");
+			Novice::DrawBox(0, 0, kWindowWidth, kWindowHeight, 0.0f, 0x00000099, kFillModeSolid);
+			Novice::DrawSprite(0, 0, GameSprites::bossClear.texture, 1.0f, 1.0f, 0.0f, WHITE);
+			Novice::ScreenPrintf(550, 605, "SPACE / A: Next");
 
 			bossDefeatedTimer.Update();
 			const bool continuePressed =

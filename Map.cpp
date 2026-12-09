@@ -238,6 +238,11 @@ bool Map::IsWallAt(float worldX, float worldY) const
 	return IsWall(tileX, tileY);
 }
 
+Vector2 Map::GetPlaySpawnPosition() {
+	// PlayMap.png の中央を横切る道の上。
+	return PlayMapToWorld({ 640.0f, 352.0f });
+}
+
 int Map::GetWidth()
 {
 	return kMapWidth * kTileSize;
